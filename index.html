@@ -156,20 +156,32 @@ input,textarea,select{font-family:inherit; background:transparent; color:var(--t
 .goal-status-chip.completed{background:var(--green-dim); color:var(--green);}
 .goal-status-chip.archived{background:rgba(124,133,149,0.14); color:var(--muted);}
 .goal-checkpoints{margin-top:12px; border-top:1px solid var(--border); padding-top:10px;}
-.goal-checkpoint{display:flex; align-items:center; gap:9px; padding:6px 0; font-size:12.5px;}
-.goal-checkpoint .cp-check{width:18px; height:18px; border-radius:6px; border:2px solid var(--muted-2); flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+.goal-checkpoint{background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:10px 11px; margin-bottom:7px;}
+.goal-checkpoint.dragging{opacity:0.4;}
+.goal-checkpoint.drag-over{border-color:var(--blue); box-shadow:0 0 0 1px var(--blue) inset;}
+.gcp-top{display:flex; align-items:center; gap:9px;}
+.gcp-top .cp-drag{color:var(--muted-2); font-size:14px; cursor:grab; flex-shrink:0; touch-action:none;}
+.gcp-top .cp-check{width:19px; height:19px; border-radius:6px; border:2px solid var(--muted-2); flex-shrink:0; display:flex; align-items:center; justify-content:center;}
 .goal-checkpoint.done .cp-check{background:var(--green); border-color:var(--green);}
 .goal-checkpoint.done .cp-text{color:var(--muted-2); text-decoration:line-through;}
-.goal-checkpoint .cp-text{flex:1;}
-.goal-checkpoint .cp-del{color:var(--muted-2); font-size:15px; padding:0 4px;}
+.gcp-top .cp-text{flex:1; font-size:12.5px; font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.gcp-top .cp-expand{color:var(--muted-2); font-size:11px; padding:2px 4px; flex-shrink:0;}
+.gcp-top .cp-del{color:var(--muted-2); font-size:15px; padding:0 4px; flex-shrink:0;}
+.gcp-meta-row{display:flex; align-items:center; gap:7px; margin-top:5px; margin-left:27px;}
+.gcp-deadline-pill{font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:100px; background:var(--panel); border:1px solid var(--border); color:var(--muted);}
+.gcp-deadline-pill.overdue{background:rgba(248,113,113,0.12); color:var(--red); border-color:rgba(248,113,113,0.25);}
+.gcp-detail{display:none; margin-top:9px; padding-top:9px; border-top:1px solid var(--border);}
+.goal-checkpoint.expanded .gcp-detail{display:block;}
+.gcp-detail label{display:block; font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.3px; color:var(--muted); margin-bottom:5px;}
+.gcp-detail input[type="date"], .gcp-detail textarea{
+  width:100%; background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:8px 10px; font-size:12px; margin-bottom:8px;
+}
+.gcp-detail textarea{min-height:55px; resize:vertical;}
 .goal-add-cp-row{display:flex; gap:8px; margin-top:8px;}
 .goal-add-cp-row input{flex:1; background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:12px;}
 .goal-add-cp-row button{background:var(--panel-2); border:1px solid var(--border-lit); border-radius:10px; padding:0 12px; font-size:12px; font-weight:700;}
 @keyframes goalPop{0%{transform:scale(1);} 40%{transform:scale(1.03);} 100%{transform:scale(1);}}
 .goal-card.just-completed{animation:goalPop .5s ease;}
-.goal-type-row{display:flex; gap:6px; flex-wrap:wrap;}
-.goal-type-opt{flex:0 0 auto; padding:8px 11px; border-radius:11px; border:1px solid var(--border); font-size:11.5px; font-weight:600; color:var(--muted);}
-.goal-type-opt.sel{background:var(--panel-2); color:var(--text); border-color:var(--border-lit);}
 .dash-goal-card{background:linear-gradient(135deg, rgba(167,139,250,0.09), rgba(96,165,250,0.05)); border:1px solid rgba(167,139,250,0.22); border-radius:var(--radius-sm); padding:16px; margin-bottom:6px; cursor:pointer;}
 
 /* ============ JOURNAL ============ */
@@ -371,6 +383,10 @@ input,textarea,select{font-family:inherit; background:transparent; color:var(--t
 .todo-text{flex:1; font-size:13.5px; line-height:1.4; word-break:break-word;}
 .todo.done .todo-text{text-decoration:line-through; color:var(--muted);}
 .todo-del{color:var(--muted-2); font-size:17px; padding:2px 4px;}
+.todo.discarded{opacity:0.5;}
+.todo.discarded .todo-text{text-decoration:line-through; color:var(--muted-2);}
+.todo-restore{font-size:10.5px; font-weight:700; color:var(--blue); padding:5px 10px; border:1px solid var(--border-lit); border-radius:100px; background:var(--panel-2); flex-shrink:0;}
+.todo-perma-del{color:var(--muted-2); font-size:17px; padding:2px 4px; flex-shrink:0;}
 .todo-date{font-size:9.5px; color:var(--blue); font-weight:700; margin-top:3px; display:inline-block;}
 .todo-date.overdue{color:var(--red);}
 .todo-date.today{color:var(--green);}
@@ -1242,32 +1258,15 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
 
 <!-- ADD/EDIT GOAL MODAL -->
 <div class="modal-overlay" id="goalModalOverlay">
-  <div class="modal" style="max-height:85vh; overflow-y:auto;">
+  <div class="modal" style="max-height:88vh; overflow-y:auto;">
     <h3 id="goalModalTitle">New goal</h3>
-    <input id="goalNameInput" placeholder="Goal name (e.g. Lose 8kg)" maxlength="60">
+    <input id="goalNameInput" placeholder="Goal name (e.g. Learn DSA)" maxlength="60">
 
     <div class="field-label">Category</div>
     <div class="freq-row" id="goalCatRow"></div>
 
     <div class="field-label">Icon / Emoji</div>
     <input id="goalEmojiInput" placeholder="🎯" maxlength="4" style="width:70px; text-align:center;">
-
-    <div class="field-label">Goal type</div>
-    <div class="goal-type-row" id="goalTypeRow">
-      <div class="goal-type-opt sel" data-gtype="number">Number</div>
-      <div class="goal-type-opt" data-gtype="percentage">Percentage</div>
-      <div class="goal-type-opt" data-gtype="money">Money ₹</div>
-      <div class="goal-type-opt" data-gtype="weight">Weight kg</div>
-      <div class="goal-type-opt" data-gtype="books">Books</div>
-      <div class="goal-type-opt" data-gtype="hours">Hours</div>
-      <div class="goal-type-opt" data-gtype="days">Days</div>
-      <div class="goal-type-opt" data-gtype="custom">Custom</div>
-    </div>
-
-    <div class="field-label">Target value</div>
-    <input id="goalTargetInput" type="number" step="any" placeholder="e.g. 8">
-    <div class="field-label">Current progress</div>
-    <input id="goalCurrentInput" type="number" step="any" placeholder="e.g. 0">
 
     <div class="field-label">Deadline (optional)</div>
     <input type="date" id="goalDeadlineInput">
@@ -1277,6 +1276,13 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
 
     <div class="field-label">Why this goal matters (optional)</div>
     <input id="goalWhyInput" placeholder="Your reason..." maxlength="150">
+
+    <div class="field-label">Steps</div>
+    <div id="goalModalStepsList"></div>
+    <div class="goal-add-cp-row">
+      <input id="goalModalStepInput" placeholder="Add a step (e.g. Arrays)" maxlength="80">
+      <button id="goalModalAddStepBtn">Add</button>
+    </div>
 
     <div class="modal-actions">
       <button class="btn-cancel" id="goalModalCancel">Cancel</button>
@@ -1707,7 +1713,14 @@ function ensureDefaults(){
     if(g.createdAt===undefined) g.createdAt = todayKey(new Date());
     if(g.order===undefined) g.order = idx;
     if(!g.id) g.id = uid();
-    g.checkpoints.forEach(c=>{ if(!c.id) c.id = uid(); if(c.done===undefined) c.done = false; });
+    g.checkpoints.forEach((c,cIdx)=>{
+      if(!c.id) c.id = uid();
+      if(c.done===undefined) c.done = false;
+      if(c.deadline===undefined) c.deadline = null;
+      if(c.notes===undefined) c.notes = '';
+      if(c.order===undefined) c.order = cIdx;
+      if(c.completedAt===undefined) c.completedAt = null;
+    });
   });
   if(!data.journal) data.journal = {};
   if(!data.fitness) data.fitness = {};
@@ -1741,7 +1754,7 @@ function ensureDefaults(){
   fit.history.forEach(w=>{ if(!w.id) w.id = uid(); });
   if(!fit.measurements) fit.measurements = {};
   if(!fit.streak) fit.streak = { count:0, lastWorkoutDate:null };
-  data.tasks.forEach(t=>{ if(t.date===undefined) t.date = null; if(t.completedAt===undefined) t.completedAt = null; });
+  data.tasks.forEach(t=>{ if(t.date===undefined) t.date = null; if(t.completedAt===undefined) t.completedAt = null; if(t.discarded===undefined) t.discarded = false; if(t.discardedAt===undefined) t.discardedAt = null; });
   // backfill any habit missing fields
   ['daily','weekly','monthly'].forEach(freq=>{
     data.habits[freq].forEach((h,idx)=>{
@@ -2061,7 +2074,7 @@ function renderTaskDateFilterChips(){
 function renderTasks(){
   const container = document.getElementById('list-tasks');
   const countEl = document.getElementById('taskCount');
-  const undone = data.tasks.filter(t=>!t.done).length;
+  const undone = data.tasks.filter(t=>!t.done && !t.discarded).length;
   countEl.textContent = data.tasks.length ? (undone+' pending') : '';
   renderTaskDateFilterChips();
 
@@ -2099,6 +2112,7 @@ function renderTasks(){
   let html = '';
   orderedKeys.forEach(key=>{
     const items = [...groups[key]].sort((a,b)=>{
+      if(!!a.discarded !== !!b.discarded) return a.discarded?1:-1;
       if((a.done?1:0) !== (b.done?1:0)) return (a.done?1:0)-(b.done?1:0);
       return (a.order??0)-(b.order??0);
     });
@@ -2107,7 +2121,19 @@ function renderTasks(){
     } else {
       html += `<div class="task-date-group-label ${dateGroupClass(key)}">${dateLabelFor(key)}</div>`;
     }
-    html += items.map(t => `
+    html += items.map(t => {
+      if(t.discarded){
+        return `
+      <div class="todo discarded" data-id="${t.id}" data-group="${key}">
+        <div style="flex:1;">
+          <div class="todo-text">${escapeHtml(t.text)}</div>
+          <div class="todo-date" style="color:var(--muted-2); font-size:10.5px; margin-top:2px;">Discarded${t.discardedAt?' '+new Date(t.discardedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):''}</div>
+        </div>
+        <div class="todo-restore" data-action="restore">Restore</div>
+        <div class="todo-perma-del" data-action="permaDelete">&times;</div>
+      </div>`;
+      }
+      return `
       <div class="todo ${t.done?'done':''}" data-id="${t.id}" data-group="${key}" draggable="${!t.done}">
         ${!t.done?`<div class="drag-handle" data-action="dragHandleTask">⠿</div>`:''}
         <div class="todo-check ${t.done?'on':''}" data-action="toggle">${CHECK_SVG}</div>
@@ -2116,7 +2142,8 @@ function renderTasks(){
           ${t.done && t.completedAt ? `<div class="todo-date today">✓ done ${new Date(t.completedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}, ${new Date(t.completedAt).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</div>` : ''}
         </div>
         <div class="todo-del" data-action="delete">&times;</div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   });
   container.innerHTML = html;
   renderDashboardTasks();
@@ -2127,7 +2154,7 @@ function renderDashboardTasks(){
   const list = document.getElementById('dashTasksList');
   if(!card || !list) return;
   const today = todayKey(new Date());
-  const todays = data.tasks.filter(t=>t.date===today);
+  const todays = data.tasks.filter(t=>t.date===today && !t.discarded);
   if(!todays.length){
     card.style.display = 'none';
   } else {
@@ -2148,7 +2175,7 @@ function renderDashboardPendingTasks(){
   if(!card || !list) return;
   const today = todayKey(new Date());
   // pending = not done, has a date that is today or in the past (overdue), or future (upcoming) - excludes no-date tasks
-  const pending = data.tasks.filter(t=>!t.done && t.date);
+  const pending = data.tasks.filter(t=>!t.done && !t.discarded && t.date);
   if(!pending.length){
     card.style.display = 'none';
     return;
@@ -2176,19 +2203,10 @@ function renderDashboardPendingTasks(){
 }
 
 // ============ GOALS MODULE ============
-const GOAL_UNITS = {
-  number:{prefix:'', suffix:''}, percentage:{prefix:'', suffix:'%'}, money:{prefix:'₹', suffix:''},
-  weight:{prefix:'', suffix:'kg'}, books:{prefix:'', suffix:' books'}, hours:{prefix:'', suffix:'h'},
-  days:{prefix:'', suffix:'d'}, custom:{prefix:'', suffix:''}
-};
-function fmtGoalVal(v, type){
-  const u = GOAL_UNITS[type] || GOAL_UNITS.custom;
-  const num = (Math.round((v||0)*100)/100).toLocaleString('en-IN');
-  return u.prefix + num + u.suffix;
-}
 function goalProgressPct(g){
-  if(!g.target) return 0;
-  return Math.max(0, Math.min(100, Math.round((g.current/g.target)*100)));
+  if(!g.checkpoints || !g.checkpoints.length) return 0;
+  const done = g.checkpoints.filter(c=>c.done).length;
+  return Math.round((done/g.checkpoints.length)*100);
 }
 function goalDaysRemaining(g){
   if(!g.deadline) return null;
@@ -2257,83 +2275,124 @@ function renderGoals(){
       </div>
       <div class="goal-progress-track"><div class="goal-progress-fill ${pct>=100?'done':''}" style="width:${pct}%;"></div></div>
       <div class="goal-progress-row">
-        <span><span class="gp-val">${fmtGoalVal(g.current,g.type)}</span> / ${fmtGoalVal(g.target,g.type)}</span>
+        <span><span class="gp-val">${cpDone}/${g.checkpoints.length}</span> steps done</span>
         <span>${pct}%</span>
       </div>
       <div class="goal-sub-row">
         <span class="goal-status-chip ${g.status}">${g.status}</span>
-        ${g.checkpoints.length?`<span>${cpDone}/${g.checkpoints.length} milestones</span>`:''}
         ${g.reward?`<span>🎁 ${escapeHtml(g.reward)}</span>`:''}
       </div>
       ${g.why?`<div style="font-size:11.5px; color:var(--muted); margin-top:8px; font-style:italic;">"${escapeHtml(g.why)}"</div>`:''}
       ${g.status!=='archived' ? `
       <div class="goal-checkpoints">
-        ${g.checkpoints.map(c=>`
-          <div class="goal-checkpoint ${c.done?'done':''}" data-action="toggleCheckpoint" data-goalid="${g.id}" data-cpid="${c.id}">
-            <div class="cp-check">${c.done?CHECK_SVG:''}</div>
-            <div class="cp-text">${escapeHtml(c.text)}</div>
-            <div class="cp-del" data-action="deleteCheckpoint" data-goalid="${g.id}" data-cpid="${c.id}">&times;</div>
-          </div>`).join('')}
+        ${[...g.checkpoints].sort((a,b)=>(a.order??0)-(b.order??0)).map(c=>{
+          const today = todayKey(new Date());
+          const isOverdue = c.deadline && !c.done && c.deadline < today;
+          return `
+          <div class="goal-checkpoint ${c.done?'done':''}" data-id="${c.id}" data-goalid="${g.id}" draggable="${!c.done}">
+            <div class="gcp-top">
+              ${!c.done?`<div class="cp-drag" data-action="cpDragHandle">⠿</div>`:''}
+              <div class="cp-check" data-action="toggleCheckpoint" data-goalid="${g.id}" data-cpid="${c.id}">${c.done?CHECK_SVG:''}</div>
+              <div class="cp-text" data-action="expandCheckpoint" data-goalid="${g.id}" data-cpid="${c.id}">${escapeHtml(c.text)}</div>
+              <div class="cp-expand" data-action="expandCheckpoint" data-goalid="${g.id}" data-cpid="${c.id}">▾</div>
+              <div class="cp-del" data-action="deleteCheckpoint" data-goalid="${g.id}" data-cpid="${c.id}">&times;</div>
+            </div>
+            ${c.deadline ? `<div class="gcp-meta-row"><span class="gcp-deadline-pill ${isOverdue?'overdue':''}">${isOverdue?'Overdue · ':''}${fmtPlainDate(c.deadline)}</span></div>` : ''}
+            <div class="gcp-detail">
+              <label>Deadline</label>
+              <input type="date" data-cpfield="deadline" data-goalid="${g.id}" data-cpid="${c.id}" value="${c.deadline||''}">
+              <label>How to do it</label>
+              <textarea data-cpfield="notes" data-goalid="${g.id}" data-cpid="${c.id}" placeholder="Approach, resources, plan...">${escapeHtml(c.notes||'')}</textarea>
+            </div>
+          </div>`;
+        }).join('')}
         <div class="goal-add-cp-row">
-          <input placeholder="Add milestone..." data-cpinput="${g.id}" maxlength="60">
+          <input placeholder="Add a step..." data-cpinput="${g.id}" maxlength="80">
           <button data-action="addCheckpoint" data-goalid="${g.id}">Add</button>
         </div>
-      </div>` : ''}
-      ${g.status==='active' && pct<100 ? `
-      <div class="goal-add-cp-row" style="margin-top:10px;">
-        <input type="number" step="any" placeholder="Update progress..." data-progressinput="${g.id}">
-        <button data-action="updateGoalProgress" data-goalid="${g.id}">Update</button>
       </div>` : ''}
     </div>`;
   }).join('');
   renderDashboardGoal();
 }
 
+let modalDraftSteps = []; // steps being built in the create/edit modal before save
+let editingGoalId = null;
+
 function openGoalModal(existingGoal){
   editingGoalId = existingGoal ? existingGoal.id : null;
   document.getElementById('goalModalTitle').textContent = existingGoal ? 'Edit goal' : 'New goal';
   document.getElementById('goalNameInput').value = existingGoal ? existingGoal.name : '';
   document.getElementById('goalEmojiInput').value = existingGoal ? existingGoal.emoji : '🎯';
-  document.getElementById('goalTargetInput').value = existingGoal ? existingGoal.target : '';
-  document.getElementById('goalCurrentInput').value = existingGoal ? existingGoal.current : '0';
   document.getElementById('goalDeadlineInput').value = existingGoal && existingGoal.deadline ? existingGoal.deadline : '';
   document.getElementById('goalRewardInput').value = existingGoal ? existingGoal.reward : '';
   document.getElementById('goalWhyInput').value = existingGoal ? existingGoal.why : '';
-  const gtype = existingGoal ? existingGoal.type : 'number';
-  document.querySelectorAll('#goalTypeRow [data-gtype]').forEach(el=>el.classList.toggle('sel', el.dataset.gtype===gtype));
   renderGoalCatRow(existingGoal ? existingGoal.category : (data.categories[0]?.id||'custom'));
+
+  // load existing steps into the draft (deep copy so cancel doesn't mutate the real goal)
+  modalDraftSteps = existingGoal ? JSON.parse(JSON.stringify(existingGoal.checkpoints)) : [];
+  document.getElementById('goalModalStepInput').value = '';
+  renderGoalModalSteps();
+
   document.getElementById('goalModalOverlay').classList.add('show');
 }
 function renderGoalCatRow(selectedId){
   const row = document.getElementById('goalCatRow');
   row.innerHTML = data.categories.map(c=>`<div class="freq-opt ${c.id===selectedId?'sel':''}" data-goalcatopt="${c.id}" style="flex:0 0 auto; padding:8px 12px;">${c.emoji} ${c.name}</div>`).join('');
 }
-let editingGoalId = null;
+function renderGoalModalSteps(){
+  const container = document.getElementById('goalModalStepsList');
+  if(!modalDraftSteps.length){
+    container.innerHTML = '<div class="empty" style="padding:10px 0;">No steps yet — add at least one below.</div>';
+    return;
+  }
+  container.innerHTML = [...modalDraftSteps].sort((a,b)=>(a.order??0)-(b.order??0)).map((c,i)=>`
+    <div class="goal-checkpoint" data-draftstepid="${c.id}">
+      <div class="gcp-top">
+        <div class="cp-check ${c.done?'on':''}" data-action="draftToggleStep" data-stepid="${c.id}" style="${c.done?'background:var(--green); border-color:var(--green);':''}">${c.done?CHECK_SVG:''}</div>
+        <div class="cp-text" style="white-space:normal;">${escapeHtml(c.text)}</div>
+        <div class="cp-del" data-action="draftDeleteStep" data-stepid="${c.id}">&times;</div>
+      </div>
+      <div class="gcp-detail" style="display:block; margin-top:8px;">
+        <label>Deadline</label>
+        <input type="date" data-draftstepfield="deadline" data-stepid="${c.id}" value="${c.deadline||''}">
+        <label>How to do it</label>
+        <textarea data-draftstepfield="notes" data-stepid="${c.id}" placeholder="Approach, resources, plan...">${escapeHtml(c.notes||'')}</textarea>
+      </div>
+    </div>`).join('');
+}
+function addDraftStep(){
+  const input = document.getElementById('goalModalStepInput');
+  const val = input.value.trim();
+  if(!val) return;
+  const maxOrder = modalDraftSteps.reduce((m,c)=>Math.max(m,c.order??0),-1);
+  modalDraftSteps.push({ id:uid(), text:val, done:false, deadline:null, notes:'', order:maxOrder+1, completedAt:null });
+  input.value = '';
+  renderGoalModalSteps();
+}
 
 function saveGoalFromModal(){
   const name = document.getElementById('goalNameInput').value.trim();
   if(!name){ showToast('Give your goal a name'); return; }
-  const target = parseFloat(document.getElementById('goalTargetInput').value) || 0;
-  const current = parseFloat(document.getElementById('goalCurrentInput').value) || 0;
-  const gtype = document.querySelector('#goalTypeRow [data-gtype].sel')?.dataset.gtype || 'number';
   const catId = document.querySelector('#goalCatRow [data-goalcatopt].sel')?.dataset.goalcatopt || (data.categories[0]?.id||'custom');
   const deadline = document.getElementById('goalDeadlineInput').value || null;
   const reward = document.getElementById('goalRewardInput').value.trim();
   const why = document.getElementById('goalWhyInput').value.trim();
   const emoji = document.getElementById('goalEmojiInput').value.trim() || '🎯';
+  const steps = modalDraftSteps.map((s,i)=>({...s, order:i}));
 
   if(editingGoalId){
     const g = data.goals.find(x=>x.id===editingGoalId);
     if(g){
-      g.name=name; g.target=target; g.current=current; g.type=gtype; g.category=catId;
-      g.deadline=deadline; g.reward=reward; g.why=why; g.emoji=emoji;
+      g.name=name; g.category=catId; g.deadline=deadline; g.reward=reward; g.why=why; g.emoji=emoji;
+      g.checkpoints = steps;
       checkGoalCompletion(g);
     }
   } else {
     const maxOrder = data.goals.reduce((m,g)=>Math.max(m,g.order??0),-1);
     data.goals.push({
-      id:uid(), name, category:catId, emoji, type:gtype, target, current, deadline, reward, why,
-      status:'active', checkpoints:[], createdAt:todayKey(new Date()), completedAt:null, order:maxOrder+1
+      id:uid(), name, category:catId, emoji, deadline, reward, why,
+      status:'active', checkpoints:steps, createdAt:todayKey(new Date()), completedAt:null, order:maxOrder+1
     });
   }
   save(); renderGoals();
@@ -2343,7 +2402,7 @@ function saveGoalFromModal(){
 
 function checkGoalCompletion(g){
   const wasCompleted = g.status==='completed';
-  const nowComplete = g.target>0 && g.current>=g.target;
+  const nowComplete = g.checkpoints.length>0 && g.checkpoints.every(c=>c.done);
   if(nowComplete && !wasCompleted){
     g.status = 'completed';
     g.completedAt = todayKey(new Date());
@@ -2354,6 +2413,11 @@ function checkGoalCompletion(g){
       const el = document.querySelector(`.goal-card[data-id="${g.id}"]`);
       if(el) el.classList.add('just-completed');
     }, 50);
+  } else if(!nowComplete && wasCompleted){
+    // a step got unchecked after completion — revert status, no XP clawback
+    g.status = 'active';
+    g.completedAt = null;
+    save();
   }
 }
 
@@ -2362,11 +2426,13 @@ function fmtPlainDate(dateKeyStr){
   return new Date(dateKeyStr+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 }
 function calcGoalDailyPace(g){
-  if(!g.createdAt) return 0;
+  // steps completed per day since goal creation (used to rank fastest/slowest progressing goals)
+  if(!g.createdAt || !g.checkpoints.length) return 0;
   const created = new Date(g.createdAt+'T00:00:00');
   const today = new Date(todayKey(new Date())+'T00:00:00');
   const daysElapsed = Math.max(1, Math.round((today-created)/86400000));
-  return g.current / daysElapsed;
+  const doneCount = g.checkpoints.filter(c=>c.done).length;
+  return doneCount / daysElapsed;
 }
 
 function renderGoalAnalytics(){
@@ -2395,7 +2461,7 @@ function renderGoalAnalytics(){
       <div class="chart-title" style="margin-bottom:10px;">Overview</div>
       <div class="stat-row"><span class="sr-label">Completion rate</span><span class="sr-val">${overallPct}% (${completedGoals.length}/${allGoals.length})</span></div>
       <div class="stat-row"><span class="sr-label">Active goals</span><span class="sr-val">${activeGoals.length}</span></div>
-      <div class="stat-row"><span class="sr-label">Avg daily progress</span><span class="sr-val">${avgDailyProgress.toFixed(2)}/day</span></div>
+      <div class="stat-row"><span class="sr-label">Avg steps/day pace</span><span class="sr-val">${avgDailyProgress.toFixed(2)}</span></div>
     </div>`;
 
   if(fastest || slowest){
@@ -2442,7 +2508,7 @@ function renderDashboardGoal(){
     <div class="dtc-title">${g.emoji||'🎯'} ${escapeHtml(g.name)}</div>
     <div class="goal-progress-track" style="margin-top:8px;"><div class="goal-progress-fill" style="width:${pct}%;"></div></div>
     <div class="goal-progress-row" style="margin-top:6px;">
-      <span><span class="gp-val">${fmtGoalVal(g.current,g.type)}</span> / ${fmtGoalVal(g.target,g.type)} · ${pct}%</span>
+      <span><span class="gp-val">${g.checkpoints.filter(c=>c.done).length}/${g.checkpoints.length}</span> steps · ${pct}%</span>
       ${daysLeft!==null ? `<span>${daysLeft<0?'Overdue':daysLeft+'d left'}</span>` : ''}
     </div>`;
 }
@@ -3347,14 +3413,15 @@ function calcHabitStreakYesterday(habit){
   return streak;
 }
 function estimateGoalCompletionDays(g){
-  // average daily progress based on how many days since goal creation vs progress made
-  if(!g.createdAt || g.target<=0) return null;
+  // average step-completion pace based on how many days since goal creation vs steps done
+  if(!g.createdAt || !g.checkpoints.length) return null;
   const created = new Date(g.createdAt+'T00:00:00');
   const today = new Date(todayKey(new Date())+'T00:00:00');
   const daysElapsed = Math.max(1, Math.round((today-created)/86400000));
-  const remaining = g.target - g.current;
+  const doneCount = g.checkpoints.filter(c=>c.done).length;
+  const remaining = g.checkpoints.length - doneCount;
   if(remaining<=0) return 0;
-  const avgPerDay = g.current / daysElapsed;
+  const avgPerDay = doneCount / daysElapsed;
   if(avgPerDay<=0) return null;
   return Math.ceil(remaining / avgPerDay);
 }
@@ -3368,7 +3435,7 @@ function renderDailyRecap(){
   const total = list.length;
   const pct = total ? Math.round((doneCount/total)*100) : 0;
   const sleepVal = data.sleep[todayStr];
-  const tasksToday = data.tasks.filter(t=>t.date===todayStr);
+  const tasksToday = data.tasks.filter(t=>t.date===todayStr && !t.discarded);
   const tasksDone = tasksToday.filter(t=>t.done).length;
   const xpToday = data.xp.log[todayStr] || 0;
   const streak = calcOverallDayStreak();
@@ -3414,8 +3481,11 @@ function renderDailyRecap(){
     }
   });
 
-  // goal pace projections for active goals with real progress
-  data.goals.filter(g=>g.status==='active' && g.current>0 && g.current<g.target).forEach(g=>{
+  // goal pace projections for active goals with real step progress
+  data.goals.filter(g=>{
+    const doneCount = g.checkpoints.filter(c=>c.done).length;
+    return g.status==='active' && doneCount>0 && doneCount<g.checkpoints.length;
+  }).forEach(g=>{
     const days = estimateGoalCompletionDays(g);
     if(days!==null && days>0 && days<365){
       smartLines.push(`At this pace you'll finish <b style="color:var(--purple);">${escapeHtml(g.name)}</b> in approximately <b style="color:var(--purple);">${days} day${days===1?'':'s'}</b>.`);
@@ -4050,7 +4120,24 @@ document.body.addEventListener('click', (e)=>{
       save(); renderTasks();
       if(typeof renderDashboard === 'function') renderDashboard();
     }
-    else if(action==='delete'){ data.tasks = data.tasks.filter(t=>t.id!==id); save(); renderTasks(); }
+    else if(action==='delete'){
+      task.discarded = true;
+      task.discardedAt = Date.now();
+      save(); renderTasks();
+      showToast('Task discarded');
+    }
+    else if(action==='restore'){
+      task.discarded = false;
+      task.discardedAt = null;
+      save(); renderTasks();
+      showToast('Task restored');
+    }
+    else if(action==='permaDelete'){
+      openConfirm('Delete this task permanently?', 'This cannot be undone.', ()=>{
+        data.tasks = data.tasks.filter(t=>t.id!==id);
+        save(); renderTasks();
+      });
+    }
     return;
   }
 
@@ -4185,14 +4272,6 @@ document.body.addEventListener('click', (e)=>{
     return;
   }
 
-  // ---- Goals: type selector in modal ----
-  const gtypeEl = e.target.closest('#goalTypeRow [data-gtype]');
-  if(gtypeEl){
-    document.querySelectorAll('#goalTypeRow [data-gtype]').forEach(el=>el.classList.remove('sel'));
-    gtypeEl.classList.add('sel');
-    return;
-  }
-
   // ---- Goals: category selector in modal ----
   const gcatEl = e.target.closest('#goalCatRow [data-goalcatopt]');
   if(gcatEl){
@@ -4218,12 +4297,8 @@ document.body.addEventListener('click', (e)=>{
       const cp = g.checkpoints.find(c=>c.id===cpId);
       if(cp){
         cp.done = !cp.done;
+        cp.completedAt = cp.done ? todayKey(new Date()) : null;
         if(cp.done) addXp(25); else removeXp(25);
-        // auto-update progress from checkpoints if goal has checkpoints and is a plain count-style goal
-        const doneCount = g.checkpoints.filter(c=>c.done).length;
-        if(g.checkpoints.length && g.target === g.checkpoints.length){
-          g.current = doneCount;
-        }
         checkGoalCompletion(g);
         save(); renderGoals();
         if(cp.done) showToast('Milestone done! +25 XP');
@@ -4236,23 +4311,19 @@ document.body.addEventListener('click', (e)=>{
       save(); renderGoals();
       return;
     }
+    if(action==='expandCheckpoint'){
+      const cpEl = e.target.closest('.goal-checkpoint');
+      if(cpEl) cpEl.classList.toggle('expanded');
+      return;
+    }
     if(action==='addCheckpoint'){
       const input = goalCardEl.querySelector(`[data-cpinput="${goalId}"]`);
       const val = input.value.trim();
       if(!val) return;
-      g.checkpoints.push({id:uid(), text:val, done:false});
+      const maxOrder = g.checkpoints.reduce((m,c)=>Math.max(m,c.order??0),-1);
+      g.checkpoints.push({id:uid(), text:val, done:false, deadline:null, notes:'', order:maxOrder+1, completedAt:null});
       input.value = '';
       save(); renderGoals();
-      return;
-    }
-    if(action==='updateGoalProgress'){
-      const input = goalCardEl.querySelector(`[data-progressinput="${goalId}"]`);
-      const val = parseFloat(input.value);
-      if(isNaN(val)) return;
-      g.current = val;
-      checkGoalCompletion(g);
-      save(); renderGoals();
-      input.value = '';
       return;
     }
     return;
@@ -4401,7 +4472,7 @@ let dragSrcTaskId = null, dragSrcTaskGroup = null;
     const targetId = targetEl.dataset.id;
     if(targetId === dragSrcTaskId) { dragSrcTaskId=null; dragSrcTaskGroup=null; return; }
     const groupKey = dragSrcTaskGroup;
-    const inGroup = data.tasks.filter(t=>!t.done && (t.date||'__nodate__')===groupKey)
+    const inGroup = data.tasks.filter(t=>!t.done && !t.discarded && (t.date||'__nodate__')===groupKey)
       .sort((a,b)=>(a.order??0)-(b.order??0));
     const srcIdx = inGroup.findIndex(t=>t.id===dragSrcTaskId);
     const targetIdx = inGroup.findIndex(t=>t.id===targetId);
@@ -4411,6 +4482,63 @@ let dragSrcTaskId = null, dragSrcTaskGroup = null;
     inGroup.forEach((t,i)=>{ t.order = i; });
     dragSrcTaskId = null; dragSrcTaskGroup = null;
     save(); renderTasks();
+  });
+})();
+
+document.getElementById('list-goals')?.addEventListener('click', (e)=>{
+  const expandTarget = e.target.closest('[data-action="expandCheckpoint"]');
+  if(expandTarget){
+    setTimeout(()=>{
+      const cpEl = expandTarget.closest('.goal-checkpoint');
+      if(cpEl) cpEl.draggable = !cpEl.classList.contains('expanded');
+    }, 0);
+  }
+});
+// ---- Drag-and-drop checkpoint reordering (within same goal) ----
+let dragSrcCpId = null, dragSrcCpGoalId = null;
+(function(){
+  const container = document.getElementById('list-goals');
+  if(!container) return;
+  container.addEventListener('dragstart', (e)=>{
+    const cpEl = e.target.closest('.goal-checkpoint');
+    if(!cpEl || cpEl.draggable===false) return;
+    dragSrcCpId = cpEl.dataset.id;
+    dragSrcCpGoalId = cpEl.dataset.goalid;
+    cpEl.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  container.addEventListener('dragend', (e)=>{
+    const cpEl = e.target.closest('.goal-checkpoint');
+    if(cpEl) cpEl.classList.remove('dragging');
+    container.querySelectorAll('.goal-checkpoint.drag-over').forEach(el=>el.classList.remove('drag-over'));
+  });
+  container.addEventListener('dragover', (e)=>{
+    e.preventDefault();
+    const cpEl = e.target.closest('.goal-checkpoint');
+    if(!cpEl || !dragSrcCpId) return;
+    if(cpEl.dataset.goalid !== dragSrcCpGoalId) return; // only reorder within same goal
+    container.querySelectorAll('.goal-checkpoint.drag-over').forEach(el=>el.classList.remove('drag-over'));
+    if(cpEl.dataset.id !== dragSrcCpId) cpEl.classList.add('drag-over');
+  });
+  container.addEventListener('drop', (e)=>{
+    e.preventDefault();
+    const targetEl = e.target.closest('.goal-checkpoint');
+    container.querySelectorAll('.goal-checkpoint.drag-over').forEach(el=>el.classList.remove('drag-over'));
+    if(!targetEl || !dragSrcCpId) return;
+    if(targetEl.dataset.goalid !== dragSrcCpGoalId) return;
+    const targetId = targetEl.dataset.id;
+    if(targetId === dragSrcCpId){ dragSrcCpId=null; dragSrcCpGoalId=null; return; }
+    const g = data.goals.find(x=>x.id===dragSrcCpGoalId);
+    if(!g) return;
+    const notDone = g.checkpoints.filter(c=>!c.done).sort((a,b)=>(a.order??0)-(b.order??0));
+    const srcIdx = notDone.findIndex(c=>c.id===dragSrcCpId);
+    const targetIdx = notDone.findIndex(c=>c.id===targetId);
+    if(srcIdx===-1 || targetIdx===-1) return;
+    const [moved] = notDone.splice(srcIdx,1);
+    notDone.splice(targetIdx,0,moved);
+    notDone.forEach((c,i)=>{ c.order = i; });
+    dragSrcCpId = null; dragSrcCpGoalId = null;
+    save(); renderGoals();
   });
 })();
 
@@ -4472,9 +4600,9 @@ function addTask(){
   if(!val) return;
   const dateVal = document.getElementById('taskDateInput').value || null;
   const groupKey = dateVal || '__nodate__';
-  const maxOrder = data.tasks.filter(t=>!t.done && (t.date||'__nodate__')===groupKey)
+  const maxOrder = data.tasks.filter(t=>!t.done && !t.discarded && (t.date||'__nodate__')===groupKey)
     .reduce((max,t)=>Math.max(max, t.order??0), -1);
-  data.tasks.push({ id: uid(), text: val, done: false, date: dateVal, order: maxOrder+1 });
+  data.tasks.push({ id: uid(), text: val, done: false, date: dateVal, order: maxOrder+1, discarded: false, discardedAt: null });
   input.value = '';
   input.focus();
   // date stays as-is (sticky) so multiple tasks can be added to the same date without re-picking
@@ -4571,6 +4699,24 @@ document.getElementById('journalSearchInput').addEventListener('input', (e)=>{
 
 // ---- Fitness: delegated input/change for dynamic fields ----
 document.body.addEventListener('input', (e)=>{
+  const cpFieldEl = e.target.closest('[data-cpfield]');
+  if(cpFieldEl){
+    const g = data.goals.find(x=>x.id===cpFieldEl.dataset.goalid);
+    const cp = g && g.checkpoints.find(c=>c.id===cpFieldEl.dataset.cpid);
+    if(cp){
+      cp[cpFieldEl.dataset.cpfield] = cpFieldEl.value;
+      save();
+      if(cpFieldEl.dataset.cpfield==='deadline'){
+        // re-render to update the overdue pill without collapsing the expanded card
+        const scrollY = window.scrollY;
+        renderGoals();
+        const cpEl = document.querySelector(`.goal-checkpoint[data-id="${cp.id}"]`);
+        if(cpEl) cpEl.classList.add('expanded');
+        window.scrollTo(0, scrollY);
+      }
+    }
+    return;
+  }
   const exFieldEl = e.target.closest('[data-exfield]');
   if(exFieldEl){
     updateExerciseField(exFieldEl.dataset.exid, exFieldEl.dataset.exfield, exFieldEl.value);
@@ -4724,6 +4870,28 @@ document.getElementById('goalAddBtn').addEventListener('click', ()=> openGoalMod
 document.getElementById('goalModalCancel').addEventListener('click', ()=>{ document.getElementById('goalModalOverlay').classList.remove('show'); editingGoalId=null; });
 document.getElementById('goalModalOverlay').addEventListener('click', (e)=>{ if(e.target.id==='goalModalOverlay'){ e.target.classList.remove('show'); editingGoalId=null; } });
 document.getElementById('goalModalConfirm').addEventListener('click', saveGoalFromModal);
+document.getElementById('goalModalAddStepBtn').addEventListener('click', addDraftStep);
+document.getElementById('goalModalStepInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); addDraftStep(); } });
+document.getElementById('goalModalStepsList').addEventListener('click', (e)=>{
+  const toggleEl = e.target.closest('[data-action="draftToggleStep"]');
+  if(toggleEl){
+    const step = modalDraftSteps.find(s=>s.id===toggleEl.dataset.stepid);
+    if(step){ step.done = !step.done; renderGoalModalSteps(); }
+    return;
+  }
+  const delEl = e.target.closest('[data-action="draftDeleteStep"]');
+  if(delEl){
+    modalDraftSteps = modalDraftSteps.filter(s=>s.id!==delEl.dataset.stepid);
+    renderGoalModalSteps();
+    return;
+  }
+});
+document.getElementById('goalModalStepsList').addEventListener('input', (e)=>{
+  const fieldEl = e.target.closest('[data-draftstepfield]');
+  if(!fieldEl) return;
+  const step = modalDraftSteps.find(s=>s.id===fieldEl.dataset.stepid);
+  if(step) step[fieldEl.dataset.draftstepfield] = fieldEl.value;
+});
 
 document.getElementById('goalMenuEdit').addEventListener('click', ()=>{
   const id = document.getElementById('goalMenuOverlay').dataset.goalid;
