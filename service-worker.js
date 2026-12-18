@@ -1,12 +1,21 @@
-// GRID Service Worker — offline caching
+// GRID Service Worker — offline app shell for v5
 // Bump CACHE_VERSION whenever you deploy an update, so users get fresh files.
-const CACHE_VERSION = 'grid-v2';
+const CACHE_VERSION = 'grid-v5.0.0';
 const CACHE_NAME = `grid-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
+  './vendor/chart.umd.min.js',
+  './vendor/supabase.min.js',
+  './fonts/fonts.css',
+  './fonts/inter-400.woff2',
+  './fonts/inter-500.woff2',
+  './fonts/inter-600.woff2',
+  './fonts/inter-700.woff2',
+  './fonts/space-grotesk-500.woff2',
+  './fonts/space-grotesk-700.woff2',
   './icon-72.png',
   './icon-96.png',
   './icon-128.png',
@@ -18,64 +27,81 @@ const PRECACHE_URLS = [
   './icon-512-maskable.png'
 ];
 
-// Install: pre-cache the app shell
+// Install: pre-cache the full app shell (HTML, JS libs, fonts, icons).
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
   );
-  self.skipWaiting();
+  // Do NOT call skipWaiting() here: the page shows a "New version ready" banner
+  // and asks the user to reload. The new worker activates on SKIP_WAITING below.
 });
 
-// Activate: clean up old caches from previous versions
+// Activate: clean up caches from previous versions, then take control.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
+    caches.keys()
+      .then((keys) => Promise.all(
         keys.map((key) => {
           if (key !== CACHE_NAME) return caches.delete(key);
         })
-      )
-    )
+      ))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch: network-first for navigation (so updates are picked up when online),
-// fallback to cache when offline. Cache-first for static assets (icons etc).
-// IMPORTANT: only GET requests to our own origin are eligible for caching.
-// POST/PUT/PATCH calls (e.g. Supabase sync) and any cross-origin requests
-// must bypass the cache entirely — the Cache API only supports GET, and
-// trying to cache a POST throws and silently breaks the request.
+// Page asks the waiting worker to activate when the user taps "Reload".
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+// Fetch strategy:
+// - non-GET and cross-origin requests (e.g. Supabase API) bypass the cache completely.
+// - navigation requests: network-first, fall back to cached index.html when offline.
+// - same-origin static assets: stale-while-revalidate (instant offline load, updates in background).
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Let non-GET requests (Supabase POST/PATCH/etc) and cross-origin requests
-  // go straight to the network, untouched by the cache.
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) {
-    return; // do not call respondWith -> browser handles it normally
-  }
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
           return response;
         })
-        .catch(() => caches.match(request).then((r) => r || caches.match('./index.html')))
+        .catch(() =>
+          caches.match(request).then((cached) =>
+            cached || caches.match('./index.html') || caches.match('./')
+          )
+        )
     );
     return;
   }
 
   event.respondWith(
     caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        return response;
-      }).catch(() => cached);
+      const networkFetch = fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => cached);
+
+      if (cached) return cached; // return instantly; network refresh above updates the cache in the background
+      return networkFetch;
     })
   );
 });

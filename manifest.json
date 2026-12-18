@@ -1,13 +1,17 @@
 {
   "name": "GRID — Productivity OS",
   "short_name": "GRID",
-  "description": "Personal habit, task, sleep and XP tracker.",
+  "description": "Personal operating system for habits, tasks, goals, focus, sleep, journal, notes and fitness — offline-first with cloud sync.",
+  "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#07090D",
   "theme_color": "#07090D",
+  "lang": "en",
+  "categories": ["productivity", "lifestyle", "health"],
   "icons": [
     { "src": "icon-72.png", "sizes": "72x72", "type": "image/png", "purpose": "any" },
     { "src": "icon-96.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
@@ -18,5 +22,28 @@
     { "src": "icon-384.png", "sizes": "384x384", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Habits",
+      "short_name": "Habits",
+      "description": "Check off today's habits",
+      "url": "./index.html#daily",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Tasks",
+      "short_name": "Tasks",
+      "description": "See tasks due today",
+      "url": "./index.html#tasks",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Journal",
+      "short_name": "Journal",
+      "description": "Open today's journal",
+      "url": "./index.html#journal",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

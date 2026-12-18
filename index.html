@@ -2,21 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>GRID — Productivity OS</title>
+<script>try{var t=localStorage.getItem('grid-theme')||'dark';if(t==='auto')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.dataset.theme=t;}catch(e){}</script>
 
 <!-- PWA setup -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#07090D">
+<meta name="description" content="GRID — offline-first personal productivity OS for habits, tasks, goals, focus, journal, sleep, notes and fitness with XP, streaks and cloud sync.">
+<meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GRID">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/supabase.min.js"></script>
 <style>
 :root{
   --bg: #07090D;
@@ -27,8 +31,8 @@
   --border: rgba(255,255,255,0.08);
   --border-lit: rgba(255,255,255,0.16);
   --text: #EDEFF3;
-  --muted: #7C8595;
-  --muted-2: #454C5A;
+  --muted: #8A93A6;
+  --muted-2: #6E788C;
   --green: #34D399;
   --green-dim: rgba(52,211,153,0.10);
   --green-border: rgba(52,211,153,0.35);
@@ -579,6 +583,238 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
 
 .scale-tap{transition:transform .1s;}
 .scale-tap:active{transform:scale(0.95);}
+
+/* ============================================================
+   GRID v5 — design refinements, themes & new components
+   ============================================================ */
+:root{
+  --modal-bg:#13161F;
+  --toast-bg:#1A1F2B;
+  --toast-text:#EDEFF3;
+  --nav-bg:rgba(7,9,13,0.86);
+  --track:rgba(255,255,255,0.06);
+  --done-text:#9FE8C4;
+  --hm-empty:#1A1F2B;
+  --hm-low:#3A4254;
+  --hm-mid:#1F7A4D;
+  --hm-high:#34D399;
+  --input-scheme:dark;
+}
+html[data-theme="amoled"]{
+  --bg:#000000; --bg-2:#050608;
+  --panel:rgba(255,255,255,0.045); --panel-2:rgba(255,255,255,0.075);
+  --modal-bg:#0B0D12; --toast-bg:#11141A;
+  --nav-bg:rgba(0,0,0,0.9);
+  --track:rgba(255,255,255,0.08);
+  --hm-empty:#101319; --hm-low:#2B3240; --hm-mid:#1A6B44; --hm-high:#34D399;
+  --input-scheme:dark;
+}
+html[data-theme="amoled"] body{background-image:none;}
+html[data-theme="light"]{
+  --bg:#F4F6FA; --bg-2:#EAEEF5;
+  --panel:#FFFFFF; --panel-solid:#FFFFFF; --panel-2:#EEF1F7;
+  --border:rgba(15,23,42,0.09); --border-lit:rgba(15,23,42,0.18);
+  --text:#111827; --muted:#475569; --muted-2:#64748B;
+  --green:#0EA371; --green-dim:rgba(14,163,113,0.10); --green-border:rgba(14,163,113,0.38);
+  --orange:#D97706; --amber:#B45309; --blue:#2563EB; --purple:#7C3AED; --pink:#DB2777; --red:#DC2626;
+  --modal-bg:#FFFFFF; --toast-bg:#1F2937; --toast-text:#F9FAFB;
+  --nav-bg:rgba(244,246,250,0.92);
+  --track:rgba(15,23,42,0.08);
+  --done-text:#047857;
+  --hm-empty:#E5E9F0; --hm-low:#BFDCF0; --hm-mid:#6ECFA9; --hm-high:#0EA371;
+  --input-scheme:light;
+}
+html[data-theme="light"] body{
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(37,99,235,0.06), transparent 45%),
+    radial-gradient(circle at 85% 15%, rgba(124,58,237,0.05), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(14,163,113,0.05), transparent 50%);
+}
+html[data-theme="light"] .glass{backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:0 1px 2px rgba(15,23,42,0.04);}
+html[data-theme="light"] .modal-overlay{background:rgba(15,23,42,0.45);}
+html[data-theme="light"] .modal{box-shadow:0 -12px 40px rgba(15,23,42,0.18);}
+html[data-theme="light"] .toast{box-shadow:0 8px 24px rgba(15,23,42,0.22);}
+html[data-theme="light"] .xp-card, html[data-theme="light"] .sleep-card, html[data-theme="light"] .fit-snapshot-card,
+html[data-theme="light"] .dash-goal-card, html[data-theme="light"] .overload-suggestion{box-shadow:0 1px 2px rgba(15,23,42,0.05);}
+
+/* Theme-aware overrides for previously hard-coded colors */
+.xp-bar-track{background:var(--track);}
+.modal{background:var(--modal-bg);}
+.toast{background:var(--toast-bg); color:var(--toast-text);}
+.bottomnav{background:var(--nav-bg);}
+.hm-cell{background:var(--hm-empty);}
+.year-cell{background:var(--hm-empty);}
+.habit.done .habit-name{color:var(--done-text);}
+.freq-opt.sel{color:var(--done-text);}
+.auth-tab.sel{color:var(--done-text);}
+html{color-scheme:var(--input-scheme);}
+.date-edit-bar input[type=date]{color-scheme:var(--input-scheme);}
+.auth-card input{color-scheme:var(--input-scheme);}
+.sync-dot.pending{background:#FAD165; animation:pulse 1s infinite;}
+
+/* Safe areas */
+body{padding-top:env(safe-area-inset-top);}
+.wrap{padding-left:max(18px, env(safe-area-inset-left)); padding-right:max(18px, env(safe-area-inset-right));}
+.toast{bottom:calc(106px + env(safe-area-inset-bottom)); max-width:calc(100vw - 28px); white-space:normal; text-align:center; line-height:1.35;}
+
+/* Typography scale bumps */
+.brand .date{font-size:12px;}
+.dash-card .dc-label{font-size:11px;}
+.dash-card .dc-sub{font-size:10.5px;}
+.wlabel{font-size:10px;}
+.bar-val,.bar-label{font-size:9.5px;}
+.hm-weekday-row span{font-size:10px;}
+.badge-desc{font-size:10.5px;}
+.navbtn span{font-size:10px;}
+.habit-meta{font-size:11px;}
+.dash-task-item{font-size:13px;}
+.save-hint{font-size:11px;}
+.todo-date{font-size:10.5px;}
+.hm-legend{font-size:10px;}
+
+/* Touch targets & focus */
+.add-btn{width:36px; height:36px; border-radius:11px; font-size:19px;}
+.group-back{width:36px; height:36px;}
+.settings-gear{width:38px; height:38px;}
+.check{width:30px; height:30px;}
+.check svg{width:15px; height:15px;}
+.habit{padding:14px; gap:10px;}
+.todo-check{width:22px; height:22px;}
+.navbtn{min-width:56px; padding:8px 10px; gap:3px;}
+.cat-chip{padding:8px 13px; cursor:pointer;}
+.tab{padding:10px 14px;}
+.subtab{padding:10px 13px;}
+.hm-nav button{width:34px; height:34px;}
+.freq-opt{padding:11px 6px; cursor:pointer;}
+.qd-chip,.range-opt,.rest-preset-btn,.mood-opt,.rating-opt,.journal-sleepq-opt,.sleep-opt,.plan-day-chip{cursor:pointer;}
+.todo-del,.habit-del{font-size:19px; padding:4px 8px;}
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible,
+.freq-opt:focus-visible, .cat-chip:focus-visible, [role="button"]:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
+
+/* Focus ring state helper */
+.focus-ring-bg{stroke:var(--track);}
+
+/* ===== Today hero (Home) ===== */
+.today-hero{
+  background:linear-gradient(140deg, rgba(52,211,153,0.11), rgba(96,165,250,0.06) 55%, var(--panel));
+  border:1px solid rgba(52,211,153,0.22); border-radius:var(--radius); padding:18px; margin:14px 0 14px;
+  animation:fadeUp .35s ease backwards;
+}
+.hero-top{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.hero-greeting{font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; letter-spacing:-0.2px;}
+.hero-date{font-size:11.5px; color:var(--muted); font-weight:600; margin-top:3px;}
+.hero-ring-wrap{position:relative; width:70px; height:70px; flex-shrink:0;}
+.hero-ring{width:100%; height:100%; transform:rotate(-90deg);}
+.hero-ring-bg{fill:none; stroke:var(--track); stroke-width:7;}
+.hero-ring-fg{fill:none; stroke:var(--green); stroke-width:7; stroke-linecap:round; transition:stroke-dashoffset .5s cubic-bezier(.16,1,.3,1);}
+.hero-ring-label{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700;}
+.hero-sub{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); font-weight:600; margin:12px 0 10px;}
+.hero-sub b{color:var(--text); font-weight:700;}
+.hero-habits{display:flex; flex-direction:column; gap:6px;}
+.hero-habit{
+  display:flex; align-items:center; gap:9px; width:100%; text-align:left; padding:8px 10px; border-radius:12px;
+  background:var(--panel); border:1px solid var(--border); color:var(--text); font-size:12.5px; font-weight:600;
+  transition:background .15s, border-color .15s, transform .1s;
+}
+.hero-habit:active{transform:scale(0.985);}
+.hero-habit.done{background:var(--green-dim); border-color:var(--green-border);}
+.hero-check{width:21px; height:21px; border-radius:50%; border:2px solid var(--muted-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .2s;}
+.hero-check svg{width:12px; height:12px;}
+.hero-habit.done .hero-check{background:var(--green); border-color:var(--green);}
+.hero-habit-name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.hero-habit.done .hero-habit-name{color:var(--done-text);}
+.hero-habit-streak{font-size:10.5px; color:var(--orange); font-weight:700; flex-shrink:0;}
+.hero-add-btn{width:100%; background:var(--panel); border:1px dashed var(--border-lit); border-radius:12px; padding:11px; color:var(--muted); font-size:12.5px; font-weight:600;}
+.hero-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;}
+.hero-chip{
+  display:inline-flex; align-items:center; gap:5px; background:var(--panel); border:1px solid var(--border);
+  border-radius:100px; padding:7px 11px; font-size:11px; font-weight:600; color:var(--muted); transition:all .15s;
+}
+.hero-chip:active{background:var(--panel-2); transform:scale(0.97);}
+
+/* ===== Habit row extras ===== */
+.habit-body{cursor:pointer;}
+.habit-more{
+  background:none; border:none; color:var(--muted); font-size:20px; line-height:1; padding:6px 6px; flex-shrink:0;
+  border-radius:9px; font-weight:700; letter-spacing:0.5px;
+}
+.habit-more:active{background:var(--panel-2);}
+.habit-week-dots{display:flex; gap:5px; margin-top:7px;}
+.hwd{
+  width:17px; height:17px; border-radius:50%; background:var(--panel-2); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:700; color:var(--muted-2);
+  line-height:1;
+}
+.hwd.on{background:var(--green-dim); border-color:var(--green-border); color:var(--done-text);}
+.hwd.today{box-shadow:0 0 0 1.5px var(--text) inset;}
+.hwd.future{opacity:0.45;}
+.habit-rem-chip{font-size:10px; color:var(--blue); font-weight:700; background:rgba(96,165,250,0.12); padding:1px 6px; border-radius:100px;}
+
+/* ===== Habit detail sheet ===== */
+.hd-grid{display:grid; grid-template-columns:repeat(10,1fr); gap:5px; margin:8px 0 4px;}
+.hd-cell{
+  aspect-ratio:1; border-radius:8px; background:var(--panel-2); display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:700; color:var(--muted-2); border:1px solid transparent;
+}
+.hd-cell.on{background:var(--green-dim); border-color:var(--green-border); color:var(--done-text);}
+.hd-cell.today{box-shadow:0 0 0 1.5px var(--text) inset;}
+.hd-pct{font-size:11px; font-weight:700; color:var(--muted); margin:2px 0 8px; text-transform:uppercase; letter-spacing:0.4px;}
+.hd-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 4px;}
+.hd-stat{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:10px 6px; text-align:center;}
+.hd-stat b{display:block; font-family:'Space Grotesk',sans-serif; font-size:18px; margin-bottom:2px; font-weight:700;}
+.hd-stat span{font-size:9px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.35px;}
+.hd-meta{font-size:11.5px; color:var(--muted); margin-bottom:4px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+.hd-note{font-size:12px; color:var(--muted); font-style:italic; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-top:12px; line-height:1.5;}
+.hd-period-list{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px;}
+.hd-period-chip{font-size:10.5px; font-weight:700; padding:5px 9px; border-radius:100px; background:var(--panel-2); color:var(--muted); border:1px solid var(--border);}
+.hd-period-chip.on{background:var(--green-dim); border-color:var(--green-border); color:var(--done-text);}
+.menu-btn{
+  width:100%; background:var(--panel); border:1px solid var(--border-lit); color:var(--text);
+  border-radius:13px; padding:13px 0; font-size:13.5px; font-weight:700;
+}
+.menu-btn.danger{color:var(--red); border-color:rgba(248,113,113,0.3);}
+
+/* ===== Update banner ===== */
+.update-banner{
+  position:fixed; top:calc(env(safe-area-inset-top) + 10px); left:50%; transform:translateX(-50%); z-index:300;
+  display:none; align-items:center; gap:10px; background:var(--green); color:#052E22; padding:9px 10px 9px 16px;
+  border-radius:100px; font-size:12.5px; font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,0.35);
+  max-width:calc(100vw - 24px); white-space:nowrap;
+}
+.update-banner button{background:#052E22; color:#fff; border:none; border-radius:100px; padding:7px 13px; font-size:11.5px; font-weight:700; cursor:pointer;}
+
+/* ===== Auth additions ===== */
+.auth-error.ok{color:var(--green);}
+.auth-forgot{background:none; border:none; color:var(--muted); font-size:11.5px; text-decoration:underline; padding:6px 0; margin-top:2px; cursor:pointer; display:inline-block;}
+
+/* ===== Settings additions ===== */
+.settings-card{background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:12px;}
+.settings-card-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;}
+.settings-card-title{font-size:13px; font-weight:700;}
+.settings-note{font-size:11px; color:var(--muted); line-height:1.5;}
+.settings-btn{background:var(--panel-2); border:1px solid var(--border-lit); color:var(--text); border-radius:11px; padding:9px 14px; font-size:12px; font-weight:700; white-space:nowrap;}
+.settings-btn.primary{background:var(--green); color:#07090D; border-color:var(--green);}
+.settings-btn:disabled{opacity:0.5;}
+.theme-opt{display:flex; align-items:center; justify-content:center; gap:6px; flex:1; min-width:68px;}
+.theme-dot{width:12px; height:12px; border-radius:50%; border:1px solid var(--border-lit); display:inline-block; flex-shrink:0;}
+.theme-opt[data-themeopt="dark"] .theme-dot{background:#07090D;}
+.theme-opt[data-themeopt="amoled"] .theme-dot{background:#000;}
+.theme-opt[data-themeopt="light"] .theme-dot{background:#F4F6FA;}
+.theme-opt[data-themeopt="auto"] .theme-dot{background:linear-gradient(90deg,#07090D 50%,#F4F6FA 50%);}
+.auto-backup-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);}
+.auto-backup-row:last-child{border-bottom:none;}
+.auto-backup-info{min-width:0;}
+.auto-backup-when{font-size:12.5px; font-weight:700;}
+.auto-backup-sub{font-size:10.5px; color:var(--muted); margin-top:2px;}
+.auto-backup-actions{display:flex; gap:6px; flex-shrink:0;}
+.auto-backup-btn{background:var(--panel-2); border:1px solid var(--border-lit); color:var(--text); border-radius:9px; padding:7px 10px; font-size:11px; font-weight:700;}
+.auto-backup-btn.danger{color:var(--red);}
+.focus-hint{font-size:11px; color:var(--muted-2); margin-top:12px; line-height:1.5;}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+}
 </style>
 </head>
 <body>
@@ -589,9 +825,9 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
       <div class="auth-logo-dot"></div>
       <div class="auth-title">GRID</div>
     </div>
-    <div class="auth-sub">Login to sync your habits, tasks and XP across your phone and laptop.</div>
+    <div class="auth-sub" id="authSub">Login to sync your habits, tasks and XP across your phone and laptop.</div>
 
-    <div class="auth-tabs">
+    <div class="auth-tabs" id="authTabs">
       <button class="auth-tab sel" id="authTabLogin" onclick="setAuthMode('login')">Log In</button>
       <button class="auth-tab" id="authTabSignup" onclick="setAuthMode('signup')">Sign Up</button>
     </div>
@@ -601,8 +837,9 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
 
     <button class="auth-submit" id="authSubmitBtn" onclick="handleAuthSubmit()">Log In</button>
     <div class="auth-error" id="authError"></div>
+    <button class="auth-forgot" id="authForgotBtn" type="button" onclick="handleAuthForgotToggle()">Forgot password?</button>
 
-    <button class="auth-skip" onclick="skipAuth()">Continue without account (local only)</button>
+    <button class="auth-skip" id="authSkipBtn" onclick="skipAuth()">Continue without account (local only)</button>
   </div>
 </div>
 
@@ -625,6 +862,8 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
 
   <!-- DASHBOARD (HOME) -->
   <div class="view active" id="view-dashboard">
+    <div class="today-hero" id="todayHero"></div>
+
     <div class="xp-card">
       <div class="xp-top">
         <div class="xp-level"><div class="lvl-circle" id="dashLvlCircle">1</div><span id="dashLvlText">Level 1</span></div>
@@ -778,10 +1017,10 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
       <div class="heatmap-grid" id="hmGrid"></div>
       <div class="hm-legend">
         <span>Less</span>
-        <div class="lg-cell" style="background:#1A1F2B;"></div>
-        <div class="lg-cell" style="background:#3A4254;"></div>
-        <div class="lg-cell" style="background:#1F7A4D;"></div>
-        <div class="lg-cell" style="background:#34D399;"></div>
+        <div class="lg-cell" style="background:var(--hm-empty);"></div>
+        <div class="lg-cell" style="background:var(--hm-low);"></div>
+        <div class="lg-cell" style="background:var(--hm-mid);"></div>
+        <div class="lg-cell" style="background:var(--hm-high);"></div>
         <span>More</span>
       </div>
     </div>
@@ -790,10 +1029,10 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
       <div class="year-heatmap" id="yearGrid"></div>
       <div class="hm-legend">
         <span>Less</span>
-        <div class="lg-cell" style="background:#1A1F2B;"></div>
-        <div class="lg-cell" style="background:#3A4254;"></div>
-        <div class="lg-cell" style="background:#1F7A4D;"></div>
-        <div class="lg-cell" style="background:#34D399;"></div>
+        <div class="lg-cell" style="background:var(--hm-empty);"></div>
+        <div class="lg-cell" style="background:var(--hm-low);"></div>
+        <div class="lg-cell" style="background:var(--hm-mid);"></div>
+        <div class="lg-cell" style="background:var(--hm-high);"></div>
         <span>More</span>
       </div>
     </div>
@@ -871,8 +1110,8 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
       <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;" id="focusModeLabel">Focus session</div>
       <div style="position:relative; width:220px; height:220px; margin:18px auto;">
         <svg viewBox="0 0 200 200" style="width:100%; height:100%; transform:rotate(-90deg);">
-          <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
-          <circle id="focusRingProgress" cx="100" cy="100" r="88" fill="none" stroke="#A78BFA" stroke-width="10" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear;"/>
+          <circle class="focus-ring-bg" cx="100" cy="100" r="88" fill="none" stroke-width="10"/>
+          <circle id="focusRingProgress" cx="100" cy="100" r="88" fill="none" stroke="#A78BFA" stroke-width="10" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0" style="transition:stroke-dashoffset 0.4s linear;"/>
         </svg>
         <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
           <div id="focusTimeDisplay" style="font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:700; letter-spacing:-1px;">25:00</div>
@@ -884,6 +1123,7 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
         <button id="focusPauseBtn" class="scale-tap" style="display:none; background:var(--panel-2); color:var(--text); border:1px solid var(--border-lit); border-radius:13px; padding:12px 28px; font-size:14px; font-weight:700;">Pause</button>
         <button id="focusResetBtn" class="scale-tap" style="background:var(--panel); color:var(--muted); border:1px solid var(--border); border-radius:13px; padding:12px 20px; font-size:14px; font-weight:700;">Reset</button>
       </div>
+      <div class="focus-hint">Timer runs on real time — it keeps counting even if you switch apps or close GRID. Allow notifications in Settings for completion alerts.</div>
     </div>
 
     <div class="freq-row" id="focusPresetRow" style="margin-bottom:18px;">
@@ -946,8 +1186,17 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
     </div>
 
     <div id="notesUnlockedState">
-      <textarea id="notesArea" placeholder="Likh de jo bhi dimaag mein chal raha hai..."></textarea>
-      <div class="save-hint" id="saveHint">saved</div>
+      <div class="date-edit-bar">
+        <span style="font-size:11.5px; color:var(--muted); font-weight:600;">Viewing</span>
+        <input type="date" id="notesDateInput">
+        <button id="notesTodayBtn">Today</button>
+      </div>
+      <input class="journal-search-input" id="notesSearchInput" placeholder="🔍 Search all notes...">
+      <div id="notesSearchResults" style="display:none;"></div>
+      <div id="notesEditorArea">
+        <textarea id="notesArea" placeholder="Likh de jo bhi dimaag mein chal raha hai..."></textarea>
+        <div class="save-hint" id="saveHint">saved</div>
+      </div>
     </div>
   </div>
 
@@ -1208,19 +1457,68 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
 
     <div class="section-title" style="margin-top:0;"><h2>Account</h2></div>
     <div class="glass" style="padding:16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-      <div>
-        <div style="font-size:13px; font-weight:700;" id="settingsEmail">—</div>
-        <div style="font-size:11px; color:var(--muted); margin-top:2px;">Signed in · synced to cloud</div>
+      <div style="min-width:0;">
+        <div style="font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="settingsEmail">—</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:2px;" id="settingsAuthSub">Signed in · synced to cloud</div>
       </div>
-      <button class="scale-tap" style="background:var(--panel-2); border:1px solid var(--border-lit); color:var(--red); border-radius:11px; padding:8px 14px; font-size:12px; font-weight:700;" onclick="handleLogout()">Log out</button>
+      <button class="scale-tap settings-btn" id="settingsAuthBtn">Log out</button>
+    </div>
+
+    <div class="section-title"><h2>Appearance</h2></div>
+    <div class="settings-card">
+      <div class="freq-row" id="themeRow" style="margin-bottom:0; flex-wrap:wrap;">
+        <div class="freq-opt theme-opt" data-themeopt="dark"><span class="theme-dot"></span>Dark</div>
+        <div class="freq-opt theme-opt" data-themeopt="amoled"><span class="theme-dot"></span>AMOLED</div>
+        <div class="freq-opt theme-opt" data-themeopt="light"><span class="theme-dot"></span>Light</div>
+        <div class="freq-opt theme-opt" data-themeopt="auto"><span class="theme-dot"></span>Auto</div>
+      </div>
+      <div class="settings-note" style="margin-top:10px;">Auto follows your device's light/dark setting. AMOLED uses true black to save battery.</div>
+    </div>
+
+    <div class="section-title"><h2>Reminders & notifications</h2></div>
+    <div class="settings-card">
+      <div class="settings-card-head">
+        <div>
+          <div class="settings-card-title">🔔 Habit reminders & focus alerts</div>
+          <div class="settings-note" id="notifyStatusText" style="margin-top:3px;">Checking…</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="settings-btn primary" id="notifyEnableBtn" style="flex:1;">Enable notifications</button>
+        <button class="settings-btn" id="notifyTestBtn">Test</button>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Cloud sync</h2></div>
+    <div class="settings-card">
+      <div class="settings-card-head" style="margin-bottom:4px;">
+        <div class="settings-card-title">☁️ Sync status</div>
+        <button class="settings-btn" id="syncNowBtn">Sync now</button>
+      </div>
+      <div class="settings-note" id="settingsSyncStatus">Local only — data stays on this device.</div>
+    </div>
+
+    <div class="section-title"><h2>Auto-backups</h2></div>
+    <div class="settings-card">
+      <div class="settings-note" style="margin-bottom:8px;">GRID automatically snapshots your data on this device (last 10 versions). Restore any snapshot in one tap.</div>
+      <div id="autoBackupsList"></div>
     </div>
 
     <div class="section-title"><h2>Backup & restore</h2></div>
-    <button class="data-btn scale-tap" id="exportBtn"><span class="db-icon">⬇️</span> Export data (.json)</button>
-    <button class="data-btn scale-tap" id="importBtn"><span class="db-icon">⬆️</span> Import data (.json)</button>
+    <button class="data-btn scale-tap" id="exportBtn"><span class="db-icon">⬇️</span> Export backup (.json)</button>
+    <button class="data-btn scale-tap" id="importBtn"><span class="db-icon">⬆️</span> Import backup (.json)</button>
     <input type="file" id="importFile" accept=".json" style="display:none;">
     <div class="section-title"><h2>Danger zone</h2></div>
     <button class="data-btn danger scale-tap" id="resetBtn"><span class="db-icon">🗑️</span> Reset all data</button>
+
+    <div class="section-title"><h2>About</h2></div>
+    <div class="settings-card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <div>
+        <div class="settings-card-title">GRID — Productivity OS</div>
+        <div class="settings-note" id="settingsVersion" style="margin-top:2px;">Version 5.0.0</div>
+      </div>
+      <div style="font-size:11px; color:var(--muted-2); font-weight:600;">Offline-first PWA</div>
+    </div>
   </div>
 </div>
 
@@ -1338,11 +1636,41 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
       <div class="cat-chip scale-tap" data-rpreset="💪 Future you is watching.">💪 Future you is watching.</div>
     </div>
 
+    <div class="settings-note" style="margin:-2px 0 12px;">Reminders fire as browser notifications and in-app banners while GRID is open or running in the background. Enable notifications in Settings for best results.</div>
+
     <div class="modal-actions">
       <button class="btn-cancel" id="reminderModalCancel">Cancel</button>
       <button class="btn-confirm" id="reminderModalConfirm">Save reminder</button>
     </div>
   </div>
+</div>
+
+<!-- HABIT ACTION MENU -->
+<div class="modal-overlay" id="habitMenuOverlay">
+  <div class="modal">
+    <h3 id="habitMenuTitle">Habit</h3>
+    <div class="modal-actions" style="flex-direction:column; gap:8px;">
+      <button class="menu-btn" id="habitMenuEdit">✏️ Edit habit</button>
+      <button class="menu-btn" id="habitMenuDetail">📊 Details &amp; history</button>
+      <button class="menu-btn" id="habitMenuReminder">🔔 Reminder settings</button>
+      <button class="menu-btn danger" id="habitMenuDelete">🗑️ Delete habit</button>
+      <button class="btn-cancel" id="habitMenuCancel" style="width:100%; padding:13px 0; border-radius:13px; font-size:13.5px; font-weight:700; border:1px solid var(--border-lit);">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- HABIT DETAIL SHEET -->
+<div class="modal-overlay" id="habitDetailOverlay">
+  <div class="modal" style="max-height:88vh; overflow-y:auto;">
+    <h3 id="habitDetailTitle">Habit</h3>
+    <div id="habitDetailBody"></div>
+  </div>
+</div>
+
+<!-- APP UPDATE BANNER -->
+<div class="update-banner" id="updateBanner">
+  <span>✨ New version of GRID is ready</span>
+  <button id="updateReloadBtn">Reload</button>
 </div>
 
 <!-- CUSTOM CATEGORY MODAL -->
@@ -1401,49 +1729,148 @@ textarea#notesArea::placeholder{color:var(--muted-2);}
 const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#07090D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 const FLAME_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3-3 4-3 8a3 3 0 006 0c0-1-.5-2-1-2.5.5 0 2 1 2 4.5a4 4 0 11-8 0c0-4 3-5 4-10z"/></svg>';
 
+const APP_VERSION = '5.0.0';
 const STORAGE_KEY = 'grid-tracker-data-v1';
 const STORAGE_KEY_V2 = 'grid-tracker-data-v2';
+const AUTO_BACKUP_KEY = 'grid-auto-backups';
+const THEME_KEY = 'grid-theme';
+const FOCUS_STORAGE_KEY = 'grid-focus-state';
+const LOCAL_MODE_KEY = 'grid-local-mode';
 
 // ===== SUPABASE CLOUD SYNC =====
 const SUPABASE_URL = 'https://zapatdyywubahwwpufkc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_SqJGInhc0wHb5cnD2KMWcQ_b_torD0a';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
 let currentUser = null;
 let authMode = 'login';
 let syncTimer = null;
+let retryTimer = null;
 let isSyncing = false;
 let blockCloudSync = false;
+let syncDirty = false;
+let lastSyncFailed = false;
+let retryDelay = 5000;
+let lastSyncAt = null;
+let booted = false;
+let lastKnownDay = null;
+
+function setAuthError(msg, ok){
+  const el = document.getElementById('authError');
+  if(!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('ok', !!ok);
+}
+function showAuthError(msg){ setAuthError(msg, false); }
+function showAuthNotice(msg){ setAuthError(msg, true); }
 
 function setAuthMode(mode){
   authMode = mode;
+  const isForgot = mode==='forgot';
+  const isRecovery = mode==='recovery';
+  const tabs = document.getElementById('authTabs');
+  const emailInput = document.getElementById('authEmail');
+  const passInput = document.getElementById('authPassword');
+  const submitBtn = document.getElementById('authSubmitBtn');
+  const forgotBtn = document.getElementById('authForgotBtn');
+  const skipBtn = document.getElementById('authSkipBtn');
+  const sub = document.getElementById('authSub');
+  tabs.style.display = (isForgot || isRecovery) ? 'none' : '';
+  emailInput.style.display = isRecovery ? 'none' : '';
+  passInput.style.display = isForgot ? 'none' : '';
+  passInput.value = '';
   document.getElementById('authTabLogin').classList.toggle('sel', mode==='login');
   document.getElementById('authTabSignup').classList.toggle('sel', mode==='signup');
-  document.getElementById('authSubmitBtn').textContent = mode==='login' ? 'Log In' : 'Sign Up';
-  document.getElementById('authError').textContent = '';
+  forgotBtn.style.display = isRecovery ? 'none' : '';
+  forgotBtn.textContent = isForgot ? '← Back to log in' : 'Forgot password?';
+  skipBtn.style.display = (isForgot || isRecovery) ? 'none' : '';
+  if(mode==='login'){
+    sub.textContent = 'Login to sync your habits, tasks and XP across your phone and laptop.';
+    passInput.placeholder = 'Password'; passInput.autocomplete = 'current-password';
+    submitBtn.textContent = 'Log In';
+  } else if(mode==='signup'){
+    sub.textContent = 'Create an account to sync your habits, tasks and XP across your phone and laptop.';
+    passInput.placeholder = 'Password (6+ characters)'; passInput.autocomplete = 'new-password';
+    submitBtn.textContent = 'Sign Up';
+  } else if(mode==='forgot'){
+    sub.textContent = "Enter your account email and we'll send you a password reset link.";
+    submitBtn.textContent = 'Send reset link';
+  } else if(mode==='recovery'){
+    sub.textContent = 'Set a new password for your account.';
+    passInput.placeholder = 'New password (6+ characters)'; passInput.autocomplete = 'new-password';
+    submitBtn.textContent = 'Update password';
+  }
+  setAuthError('');
+  submitBtn.disabled = false;
 }
 
-function showAuthError(msg){
-  document.getElementById('authError').textContent = msg;
+function handleAuthForgotToggle(){
+  setAuthMode(authMode==='forgot' ? 'login' : 'forgot');
 }
 
 async function handleAuthSubmit(){
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const btn = document.getElementById('authSubmitBtn');
+  if(!sb){ showAuthError('Cloud is unavailable right now. Use "Continue without account" to work offline.'); return; }
+
+  if(authMode==='forgot'){
+    if(!email){ showAuthError('Enter your email first.'); return; }
+    btn.disabled = true; setAuthError('');
+    try{
+      const result = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      btn.disabled = false;
+      if(result.error){ showAuthError(result.error.message); return; }
+      showAuthNotice('Reset link sent to '+email+'. Check your inbox.');
+    }catch(e){
+      btn.disabled = false;
+      showAuthError('Could not send reset email. Check your connection and try again.');
+    }
+    return;
+  }
+
+  if(authMode==='recovery'){
+    if(!password || password.length < 6){ showAuthError('New password must be at least 6 characters.'); return; }
+    btn.disabled = true; setAuthError('');
+    try{
+      const result = await sb.auth.updateUser({ password });
+      btn.disabled = false;
+      if(result.error){ showAuthError(result.error.message); return; }
+      showToast('Password updated');
+      if(result.data && result.data.user){
+        currentUser = result.data.user;
+        await afterLogin();
+      } else {
+        setAuthMode('login');
+      }
+    }catch(e){
+      btn.disabled = false;
+      showAuthError('Something went wrong. Try again.');
+    }
+    return;
+  }
+
   if(!email || !password){ showAuthError('Enter email and password.'); return; }
-  if(password.length < 6){ showAuthError('Password must be at least 6 characters.'); return; }
+  if(authMode==='signup' && password.length < 6){ showAuthError('Password must be at least 6 characters.'); return; }
 
   btn.disabled = true;
-  showAuthError('');
+  setAuthError('');
   try{
     let result;
     if(authMode==='signup'){
-      result = await sb.auth.signUp({ email, password });
+      result = await sb.auth.signUp({ email, password, options:{ emailRedirectTo: location.origin + location.pathname } });
     }else{
       result = await sb.auth.signInWithPassword({ email, password });
     }
     if(result.error){ showAuthError(result.error.message); btn.disabled=false; return; }
+    if(authMode==='signup' && result.data.user && !result.data.session){
+      // Email confirmation is required before the account can log in.
+      setAuthMode('login');
+      showAuthNotice('Account created! Check your email to confirm it, then log in.');
+      return;
+    }
     currentUser = result.data.user;
     await afterLogin();
   }catch(e){
@@ -1453,77 +1880,132 @@ async function handleAuthSubmit(){
 }
 
 function skipAuth(){
+  try{ localStorage.setItem(LOCAL_MODE_KEY, '1'); }catch(e){}
   document.getElementById('authOverlay').classList.add('hide');
+  if(booted){ updateSettingsUI(); return; }
   migrateOldData();
   finishBoot();
 }
 
 async function afterLogin(){
+  try{ localStorage.removeItem(LOCAL_MODE_KEY); }catch(e){}
   document.getElementById('authOverlay').classList.add('hide');
-  await pullAndMergeCloudData();
-  finishBoot();
+  document.getElementById('authSubmitBtn').disabled = false;
+  await pullAndMergeCloudData({ forceCloud: true });
+  if(!booted) finishBoot(); else { renderAll(); try{ updateSettingsUI(); }catch(e){} }
   showSyncBadge();
+  updateSyncDot(currentUser ? 'synced' : 'offline');
 }
 
-// Pull cloud data on login. If cloud has data, merge it with local (cloud wins on conflict
-// for simplicity, since this is a single-user personal tracker). If cloud is empty, push local up.
-async function pullAndMergeCloudData(){
-  // Block any cloud push while we're in the middle of pulling — otherwise migrateOldData()'s
-  // internal save() can queue a push of STALE local data that later overwrites the fresh
-  // cloud data we're about to load (race condition).
+// Pull cloud data on login. If cloud has data, it becomes source of truth on sign-in.
+// During normal operation (visibility refresh, online reconnect) unsynced local edits are
+// pushed FIRST so stale cloud state can never erase them.
+async function pullAndMergeCloudData(opts){
+  opts = opts || {};
+  const forceCloud = !!opts.forceCloud;
   const wasBlocked = blockCloudSync;
-  blockCloudSync = true;
+  if(!sb){
+    if(!booted) migrateOldData();
+    return;
+  }
   if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
 
+  // Never overwrite unsynced local edits with an older cloud copy.
+  if(syncDirty && !forceCloud && currentUser){
+    await pushToCloud();
+    return;
+  }
+
+  blockCloudSync = true;
   try{
     const { data: rows, error } = await sb.from('grid_data').select('data').eq('user_id', currentUser.id).maybeSingle();
-    if(error){ console.warn('Cloud pull failed:', error.message); migrateOldData(); blockCloudSync = wasBlocked; return; }
-
-    // load local first so we have something to compare/fallback to
-    migrateOldData();
+    if(error){
+      console.warn('Cloud pull failed:', error.message);
+      updateSyncDot('offline');
+      if(!booted) migrateOldData();
+      return;
+    }
+    if(!booted) migrateOldData();
 
     if(rows && rows.data && Object.keys(rows.data).length){
-      // cloud has real data -> use it as source of truth
-      data = Object.assign(data, rows.data);
+      data = Object.assign({}, data, rows.data);
       ensureDefaults();
       blockCloudSync = wasBlocked;
-      save(); // local cache only at this point, no stale push since blockCloudSync was just lifted correctly
+      try{ localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(data)); }catch(e){}
+      syncDirty = false;
+      lastSyncFailed = false;
+      lastSyncAt = Date.now();
+      updateSyncDot('synced');
     } else {
-      // no cloud data yet -> push current local data up
+      // No cloud data yet -> push current local data up
       blockCloudSync = wasBlocked;
       await pushToCloud();
     }
   }catch(e){
     console.warn('Sync error:', e);
+    updateSyncDot('offline');
+    if(!booted) migrateOldData();
+  }finally{
     blockCloudSync = wasBlocked;
-    migrateOldData();
   }
 }
 
 async function pushToCloud(){
-  if(!currentUser) return;
+  if(!currentUser) return false;
+  if(!sb){ updateSyncDot('offline'); return false; }
+  if(isSyncing){ queueCloudSync(); return false; }
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){
+    updateSyncDot('offline');
+    scheduleSyncRetry();
+    return false;
+  }
   isSyncing = true;
+  lastSyncFailed = false;
   updateSyncDot('syncing');
   try{
-    await sb.from('grid_data').upsert({
+    const { error } = await sb.from('grid_data').upsert({
       user_id: currentUser.id,
       data: data,
       updated_at: new Date().toISOString()
     });
+    if(error) throw error;
+    syncDirty = false;
+    lastSyncFailed = false;
+    retryDelay = 5000;
+    lastSyncAt = Date.now();
+    if(retryTimer){ clearTimeout(retryTimer); retryTimer = null; }
     updateSyncDot('synced');
+    return true;
   }catch(e){
     console.warn('Push failed:', e);
+    lastSyncFailed = true;
     updateSyncDot('offline');
+    scheduleSyncRetry();
+    return false;
+  }finally{
+    isSyncing = false;
+    if(lastSyncFailed) updateSettingsSyncUI('offline'); else updateSettingsSyncUI();
   }
-  isSyncing = false;
 }
 
-// Debounced cloud push — called every time save() runs, but waits 1.5s of inactivity
+function scheduleSyncRetry(){
+  if(!currentUser || retryTimer) return;
+  retryTimer = setTimeout(()=>{
+    retryTimer = null;
+    if(currentUser && syncDirty) pushToCloud();
+  }, retryDelay);
+  retryDelay = Math.min(retryDelay*2, 60000);
+}
+
+// Debounced cloud push — called every time save() runs, but waits 1.2s of inactivity
 // so we don't hammer the API on every single click.
 function queueCloudSync(){
   if(!currentUser || blockCloudSync) return;
+  syncDirty = true;
+  lastSyncFailed = false;
+  updateSyncDot('pending');
   if(syncTimer) clearTimeout(syncTimer);
-  syncTimer = setTimeout(pushToCloud, 1500);
+  syncTimer = setTimeout(()=>{ syncTimer = null; pushToCloud(); }, 1200);
 }
 
 function showSyncBadge(){
@@ -1541,23 +2023,54 @@ function showSyncBadge(){
 function updateSyncDot(state){
   const dot = document.getElementById('syncDot');
   const text = document.getElementById('syncText');
-  if(!dot) return;
-  dot.className = 'sync-dot' + (state==='syncing' ? ' syncing' : state==='offline' ? ' offline' : '');
-  if(text) text.textContent = state==='syncing' ? 'Syncing…' : state==='offline' ? 'Offline — will retry' : 'Synced to cloud';
+  if(dot){
+    dot.className = 'sync-dot' + ((state==='syncing'||state==='pending') ? ' syncing' : state==='offline' ? ' offline' : '');
+    if(text) text.textContent = state==='syncing' ? 'Syncing…' : state==='pending' ? 'Saving…' : state==='offline' ? 'Offline — will retry' : 'Synced to cloud';
+  }
+  updateSettingsSyncUI(state);
+}
+
+function updateSettingsSyncUI(state){
+  const el = document.getElementById('settingsSyncStatus');
+  if(!el) return;
+  if(!currentUser){
+    el.textContent = 'Local only — data stays on this device. Sign in to sync across devices.';
+    return;
+  }
+  const st = state || (syncDirty ? ((lastSyncFailed || (typeof navigator !== 'undefined' && navigator.onLine === false)) ? 'offline' : 'pending') : 'synced');
+  const when = lastSyncAt ? ' · last sync ' + new Date(lastSyncAt).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}) : '';
+  if(st==='syncing') el.textContent = 'Syncing…';
+  else if(st==='pending') el.textContent = 'Saving changes…' + when;
+  else if(st==='offline') el.textContent = 'Offline — changes are saved on this device and will sync automatically when you\'re back online.' + when;
+  else el.textContent = 'Synced to cloud' + when;
 }
 
 async function handleLogout(){
-  await sb.auth.signOut();
+  try{ if(currentUser && syncDirty) await pushToCloud(); }catch(e){}
+  if(sb){ try{ await sb.auth.signOut(); }catch(e){} }
+  try{ localStorage.removeItem(LOCAL_MODE_KEY); }catch(e){}
   currentUser = null;
+  syncDirty = false;
+  lastSyncFailed = false;
+  if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+  if(retryTimer){ clearTimeout(retryTimer); retryTimer = null; }
   const badge = document.getElementById('syncBadge');
   if(badge) badge.remove();
-  document.getElementById('authOverlay').classList.remove('hide');
+  showAuthOverlay();
   document.getElementById('authEmail').value = '';
   document.getElementById('authPassword').value = '';
+  updateSettingsSyncUI();
+  try{ updateSettingsUI(); }catch(e){}
+}
+
+function showAuthOverlay(){
+  document.getElementById('authOverlay').classList.remove('hide');
+  setAuthMode('login');
 }
 
 // On page load, check if a session already exists (so user doesn't need to re-login every time)
 async function checkExistingSession(){
+  if(!sb) return false;
   try{
     const { data: sessionData } = await sb.auth.getSession();
     if(sessionData && sessionData.session && sessionData.session.user){
@@ -1569,14 +2082,116 @@ async function checkExistingSession(){
   return false;
 }
 
-// Re-pull latest cloud data whenever the tab/app becomes visible again (e.g. switching back
-// from another app, or unlocking the phone). Keeps multi-device data fresh without needing
-// a manual refresh every time.
+// Supabase fires PASSWORD_RECOVERY when the user opens the reset-password email link.
+if(sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function'){
+  sb.auth.onAuthStateChange((event, session)=>{
+    if(event === 'PASSWORD_RECOVERY'){
+      if(session && session.user) currentUser = session.user;
+      document.getElementById('authOverlay').classList.remove('hide');
+      setAuthMode('recovery');
+    }
+  });
+}
+
+window.addEventListener('online', ()=>{
+  if(currentUser){
+    retryDelay = 5000;
+    if(syncDirty) pushToCloud();
+    else pullAndMergeCloudData().then(()=>{ if(booted) renderAll(); });
+  }
+  updateSettingsSyncUI();
+});
+window.addEventListener('offline', ()=>{
+  if(currentUser) updateSyncDot('offline');
+});
+
+// Refresh when the app becomes visible again: roll the date if needed, sync fresh data,
+// and never lose local edits that are waiting to be pushed.
+let pendingVisibilitySync = false;
 document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState === 'visible' && currentUser){
-    pullAndMergeCloudData().then(() => { renderAll(); });
+  if(document.visibilityState !== 'visible') return;
+  const rolled = checkDayRollover();
+  if(currentUser){
+    if(pendingVisibilitySync) return;
+    pendingVisibilitySync = true;
+    (async()=>{
+      try{
+        await pullAndMergeCloudData();
+        renderAll(); // refresh again in case cloud pull merged newer data (rollover may have rendered already)
+      } finally {
+        pendingVisibilitySync = false;
+      }
+    })();
+  } else if(!rolled){
+    renderAll();
+  }
+  checkHabitReminders();
+  if(typeof focusRunning !== 'undefined' && focusRunning){
+    tickFocusTimer();
+    requestWakeLock();
   }
 });
+
+// ---- Local auto-backups (last 10 snapshots kept on this device) ----
+function getAutoBackups(){
+  try{
+    const list = JSON.parse(localStorage.getItem(AUTO_BACKUP_KEY) || '[]');
+    return Array.isArray(list) ? list : [];
+  }catch(e){ return []; }
+}
+function createAutoBackup(reason){
+  try{
+    const payload = JSON.stringify(data);
+    const list = getAutoBackups();
+    if(list[0] && JSON.stringify(list[0].data) === payload) return false;
+    list.unshift({ at: Date.now(), reason: reason || 'auto', data: JSON.parse(payload) });
+    while(list.length > 10) list.pop();
+    localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list));
+    return true;
+  }catch(e){
+    console.warn('Auto backup failed:', e);
+    return false;
+  }
+}
+function renderAutoBackups(){
+  const container = document.getElementById('autoBackupsList');
+  if(!container) return;
+  const list = getAutoBackups();
+  if(!list.length){
+    container.innerHTML = '<div class="settings-note">No auto-backups yet — one is created automatically each day you open GRID.</div>';
+    return;
+  }
+  container.innerHTML = list.map((b, idx)=>{
+    const d = new Date(b.at || Date.now());
+    const when = d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}) + ', ' + d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+    let sizeKb = 0;
+    try{ sizeKb = Math.max(1, Math.round(JSON.stringify(b.data).length/1024)); }catch(e){}
+    return `<div class="auto-backup-row">
+      <div class="auto-backup-info">
+        <div class="auto-backup-when">${when}${idx===0?' · latest':''}</div>
+        <div class="auto-backup-sub">${escapeHtml(b.reason||'auto')} · ${sizeKb} KB</div>
+      </div>
+      <div class="auto-backup-actions">
+        <button class="auto-backup-btn" data-backup-restore="${idx}">Restore</button>
+        <button class="auto-backup-btn danger" data-backup-delete="${idx}" aria-label="Delete backup">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function restoreAutoBackup(idx){
+  const list = getAutoBackups();
+  const b = list[idx];
+  if(!b || !b.data) return;
+  openConfirm('Restore this backup?', 'Your current data will be replaced by the snapshot from '+new Date(b.at).toLocaleString('en-IN')+'. Your current data is snapshotted first.', ()=>{
+    createAutoBackup('pre-restore');
+    data = JSON.parse(JSON.stringify(b.data));
+    ensureDefaults();
+    save();
+    renderAll();
+    renderAutoBackups();
+    showToast('Backup restored');
+  });
+}
 // ===== END SUPABASE CLOUD SYNC =====
 
 
@@ -1604,9 +2219,11 @@ const ACHIEVEMENTS = [
   { id:'level5', name:'Level 5 Reached', emoji:'🚀', desc:'Reach level 5', check: (s)=> s.level>=5 },
 ];
 
+let bodyLayoutReady = false;
 let sleepRange = 14;
 let statsRange = 14;
 let dailyViewDate = todayKey(new Date());
+let notesViewDate = todayKey(new Date());
 let activeCatFilter = { daily:'all', weekly:'all', monthly:'all' };
 let hmViewDate = new Date();
 let hmMode = 'month';
@@ -1694,9 +2311,11 @@ function ensureDefaults(){
   if(!data.unlockedAchievements) data.unlockedAchievements = [];
   if(data.lastWeeklyReviewShown===undefined) data.lastWeeklyReviewShown = null;
   if(!data.focusSessions) data.focusSessions = []; // {id, completedAt, durationMins, dateKey}
-  if(!data.mood) data.mood = {}; // dateKey -> 1-5
+  if(!data.mood) data.mood = {}; // dateKey -> 1-5 (single source of truth for mood)
   if(!data.streakFreezesUsed) data.streakFreezesUsed = {}; // dateKey -> true (this date is "frozen" / excused)
-  if(data.notesPin===undefined) data.notesPin = null; // string PIN or null if not set
+  if(data.notesPin===undefined) data.notesPin = null; // legacy plaintext PIN (migrated to hash)
+  if(data.notesPinHash===undefined) data.notesPinHash = null; // {salt, hash}
+  if(data.schemaVersion===undefined) data.schemaVersion = 5;
   if(!data.goals) data.goals = []; // {id,name,category,emoji,type,target,current,deadline,reward,why,status,checkpoints:[],createdAt,completedAt,order}
   data.goals.forEach((g,idx)=>{
     if(g.status===undefined) g.status = 'active';
@@ -1723,6 +2342,11 @@ function ensureDefaults(){
     });
   });
   if(!data.journal) data.journal = {};
+  // One-time migration: journal mood moved into the unified data.mood store.
+  Object.keys(data.journal).forEach(k=>{
+    const e = data.journal[k];
+    if(e && e.mood){ if(!data.mood[k]) data.mood[k] = e.mood; delete e.mood; }
+  });
   if(!data.fitness) data.fitness = {};
   const fit = data.fitness;
   if(!fit.snapshot) fit.snapshot = {};
@@ -1991,6 +2615,17 @@ function checkAchievements(){
 }
 
 // ---- Rendering ----
+function renderHabitWeekDots(h){
+  const keys = getWeekRangeKeys(new Date());
+  const todayStr = todayKey(new Date());
+  const labels = ['M','T','W','T','F','S','S'];
+  return `<div class="habit-week-dots" aria-hidden="true">` + keys.map((k,i)=>{
+    const done = !!h.history[k];
+    const cls = 'hwd' + (done?' on':'') + (k===todayStr?' today':'') + (k>todayStr?' future':'');
+    return `<span class="${cls}">${labels[i]}</span>`;
+  }).join('') + `</div>`;
+}
+
 function renderHabitList(freq){
   const container = document.getElementById('list-'+freq);
   const dateForFreq = freq==='daily' ? new Date(dailyViewDate+'T00:00:00') : new Date();
@@ -2010,20 +2645,127 @@ function renderHabitList(freq){
     const streak = calcStreak(h, freq);
     const cat = getCatMeta(h.category);
     const hasNote = h.note && h.note.trim().length;
-    return `<div class="habit ${done?'done':''}" data-id="${h.id}" data-freq="${freq}" draggable="${canReorder}" style="animation-delay:${idx*0.03}s">
-      ${canReorder?`<div class="drag-handle" data-action="dragHandle">⠿</div>`:''}
-      <div class="check ${done?'on':''}" data-action="toggle">${CHECK_SVG}</div>
-      <div class="habit-body" ${hasNote?'data-action="expand"':''}>
+    const rem = h.reminder && h.reminder.mode!=='none';
+    return `<div class="habit ${done?'done':''}" data-id="${h.id}" data-freq="${freq}" draggable="${canReorder}" style="animation-delay:${Math.min(idx,8)*0.025}s">
+      ${canReorder?`<div class="drag-handle" data-action="dragHandle" title="Drag to reorder">⠿</div>`:''}
+      <div class="check ${done?'on':''}" data-action="toggle" role="button" aria-label="Toggle ${escapeHtml(h.name)}">${CHECK_SVG}</div>
+      <div class="habit-body" data-action="detail" data-habitid="${h.id}">
         <div class="habit-name"><span class="habit-cat">${cat.emoji}</span>${escapeHtml(h.name)}${hasNote?`<span class="note-indicator">💭</span>`:''}</div>
-        <div class="habit-meta"><span class="diff-pill diff-${h.difficulty}">${h.difficulty}</span><span>${cat.name}</span></div>
+        <div class="habit-meta"><span class="diff-pill diff-${h.difficulty}">${h.difficulty}</span><span>${cat.name}</span>${rem?`<span class="habit-rem-chip">🔔 ${h.reminder.time||''}</span>`:''}</div>
         ${hasNote?`<div class="habit-note-full">${escapeHtml(h.note)}</div>`:''}
+        ${freq==='daily'?renderHabitWeekDots(h):''}
       </div>
       ${streak>0?`<div class="habit-streak">${FLAME_SVG.replace('currentColor','#FB923C')}${streak}</div>`:''}
-      <div class="habit-reminder-btn ${h.reminder && h.reminder.mode!=='none' ? 'active':''}" data-action="reminder" title="Reminder">🔔</div>
-      <div class="habit-del" data-action="delete">&times;</div>
+      <button class="habit-more" data-action="menu" aria-label="Habit options">⋯</button>
     </div>`;
   }).join('');
   updatePctLabel(freq, dateForFreq);
+}
+
+function vibrate(ms){
+  try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){}
+}
+
+function toggleHabitForDate(habit, freq, dateForFreq){
+  const pk = periodKeyFor(freq, dateForFreq);
+  const wasOn = !!habit.history[pk];
+  if(wasOn) delete habit.history[pk]; else habit.history[pk] = true;
+  const logDate = freq==='daily' ? todayKey(dateForFreq) : todayKey(new Date());
+  const xpAmount = DIFF_XP[habit.difficulty] || 10;
+  if(!wasOn){ addXp(xpAmount, logDate); vibrate(10); }
+  else { removeXp(xpAmount, logDate); }
+  save();
+  renderAll();
+}
+
+// ---- Habit action menu & detail sheet ----
+let habitMenuHabitId = null, habitMenuFreq = null;
+function openHabitMenu(habit, freq){
+  habitMenuHabitId = habit.id;
+  habitMenuFreq = freq;
+  document.getElementById('habitMenuTitle').textContent = habit.name;
+  document.getElementById('habitMenuOverlay').classList.add('show');
+}
+function openHabitDetail(habit, freq){
+  if(!habit) return;
+  document.getElementById('habitDetailTitle').textContent = habit.name;
+  renderHabitDetailBody(habit, freq);
+  document.getElementById('habitDetailOverlay').classList.add('show');
+}
+function calcLongestHabitStreak(habit, freq){
+  const keys = Object.keys(habit.history||{}).filter(k=>habit.history[k]).sort();
+  if(!keys.length) return 0;
+  if(freq!=='daily') return calcStreak(habit, freq);
+  let longest = 0, cur = 0, prev = null;
+  keys.forEach(k=>{
+    if(prev){
+      const diff = Math.round((new Date(k+'T00:00:00') - new Date(prev+'T00:00:00'))/86400000);
+      cur = diff===1 ? cur+1 : 1;
+    } else cur = 1;
+    longest = Math.max(longest, cur);
+    prev = k;
+  });
+  return longest;
+}
+function renderHabitDetailBody(habit, freq){
+  const body = document.getElementById('habitDetailBody');
+  if(!body) return;
+  const cat = getCatMeta(habit.category);
+  const streak = calcStreak(habit, freq);
+  const longest = calcLongestHabitStreak(habit, freq);
+  const total = Object.keys(habit.history||{}).filter(k=>habit.history[k]).length;
+  const todayStr = todayKey(new Date());
+  let gridHtml = '';
+  if(freq==='daily'){
+    const cells = [];
+    let done30 = 0;
+    for(let i=29;i>=0;i--){
+      const d = new Date(); d.setDate(d.getDate()-i);
+      const k = todayKey(d);
+      const done = !!habit.history[k];
+      if(done) done30++;
+      cells.push(`<div class="hd-cell ${done?'on':''} ${k===todayStr?'today':''}" title="${k}">${d.getDate()}</div>`);
+    }
+    gridHtml = `<div class="hd-pct">${Math.round((done30/30)*100)}% in the last 30 days</div><div class="hd-grid">${cells.join('')}</div>`;
+  } else {
+    const chips = [];
+    const now = new Date();
+    for(let i=11;i>=0;i--){
+      let d;
+      if(freq==='weekly'){ d = new Date(now); d.setDate(d.getDate()-(i*7)); }
+      else { d = new Date(now.getFullYear(), now.getMonth()-i, 1); }
+      const pk = periodKeyFor(freq, d);
+      const done = !!habit.history[pk];
+      const label = freq==='weekly' ? ('W '+weekKey(d).split('-W')[1]) : d.toLocaleDateString('en-IN',{month:'short', year:'2-digit'});
+      chips.push(`<span class="hd-period-chip ${done?'on':''}">${label} ${done?'✓':''}</span>`);
+    }
+    gridHtml = `<div class="hd-pct">Last 12 ${freq==='weekly'?'weeks':'months'}</div><div class="hd-period-list">${chips.join('')}</div>`;
+  }
+  const rem = habit.reminder && habit.reminder.mode!=='none'
+    ? `🔔 ${habit.reminder.time||''} · ${habit.reminder.mode}`
+    : '🔕 No reminder';
+  body.innerHTML = `
+    <div class="hd-meta"><span>${cat.emoji} ${escapeHtml(cat.name)}</span><span class="diff-pill diff-${habit.difficulty}">${habit.difficulty}</span><span>${DIFF_XP[habit.difficulty]||10} XP</span></div>
+    <div class="hd-stats">
+      <div class="hd-stat"><b>${streak}</b><span>Current streak</span></div>
+      <div class="hd-stat"><b>${longest}</b><span>Best streak</span></div>
+      <div class="hd-stat"><b>${total}</b><span>Total done</span></div>
+    </div>
+    ${gridHtml}
+    ${habit.note ? `<div class="hd-note">“${escapeHtml(habit.note)}”</div>` : ''}
+    <div class="settings-note" style="margin-top:10px;">${rem}${habit.createdAt ? ' · Added ' + fmtPlainDate(todayKey(new Date(habit.createdAt))) : ''}</div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn-cancel" id="habitDetailEditBtn">Edit habit</button>
+      <button class="btn-confirm" id="habitDetailCloseBtn">Close</button>
+    </div>`;
+  const editBtn = document.getElementById('habitDetailEditBtn');
+  if(editBtn) editBtn.addEventListener('click', ()=>{
+    document.getElementById('habitDetailOverlay').classList.remove('show');
+    const h = data.habits[freq].find(x=>x.id===habit.id);
+    if(h) openEditHabitModal(h, freq);
+  });
+  const closeBtn = document.getElementById('habitDetailCloseBtn');
+  if(closeBtn) closeBtn.addEventListener('click', ()=> document.getElementById('habitDetailOverlay').classList.remove('show'));
 }
 
 function updatePctLabel(freq, dateObj){
@@ -2414,10 +3156,14 @@ function checkGoalCompletion(g){
       if(el) el.classList.add('just-completed');
     }, 50);
   } else if(!nowComplete && wasCompleted){
-    // a step got unchecked after completion — revert status, no XP clawback
+    // A step got unchecked after completion — revert status and claw back the 100 XP
+    // that was granted on completion, so XP stays honest to actual progress.
+    const completedDate = g.completedAt;
     g.status = 'active';
     g.completedAt = null;
+    removeXp(100, completedDate || todayKey(new Date()));
     save();
+    showToast('Goal reopened · 100 XP adjusted');
   }
 }
 
@@ -2530,10 +3276,11 @@ function renderJournalSleepQRow(entry){
   const row = document.getElementById('journalSleepQRow');
   row.innerHTML = SLEEP_QUALITIES.map(s=>`<div class="journal-sleepq-opt ${entry.sleepQ===s.val?'sel':''}" data-jsq="${s.val}">${s.emoji}</div>`).join('');
 }
-function renderJournalMoodRow(entry){
+function renderJournalMoodRow(entry, dateKeyStr){
   const row = document.getElementById('journalMoodRow');
+  const cur = dateKeyStr ? data.mood[dateKeyStr] : undefined;
   row.innerHTML = MOODS.map(m=>`
-    <div class="mood-opt ${entry.mood===m.val?'sel':''}" data-jmood="${m.val}">
+    <div class="mood-opt ${cur===m.val?'sel':''}" data-jmood="${m.val}">
       <span class="mood-emoji">${m.emoji}</span>
       <span class="mood-label">${m.label}</span>
     </div>`).join('');
@@ -2553,9 +3300,10 @@ function renderJournal(){
   document.getElementById('journalEditorArea').style.display = '';
   document.getElementById('journalSearchInput').value = '';
 
-  const entry = getJournalEntry(journalViewDate);
+  // Read-only view of the entry: browsing the Journal must not create empty entries.
+  const entry = data.journal[journalViewDate] || {};
   renderJournalSleepQRow(entry);
-  renderJournalMoodRow(entry);
+  renderJournalMoodRow(entry, journalViewDate);
   renderJournalRatingRow(entry);
 
   document.getElementById('journalObjectiveInput').value = entry.objective || '';
@@ -2580,12 +3328,13 @@ function renderJournal(){
 }
 
 function saveJournalEntry(){
-  const entry = getJournalEntry(journalViewDate);
+  const journalDate = journalViewDate;
+  const entry = getJournalEntry(journalDate);
   const wasMorningDone = isMorningDone(entry);
   const wasNightDone = isNightDone(entry);
+  const curMood = data.mood[journalDate] || null;
 
   entry.sleepQ = entry.sleepQ ?? null;
-  entry.mood = entry.mood ?? null;
   entry.objective = document.getElementById('journalObjectiveInput').value.trim();
   entry.priorities = [
     document.getElementById('journalPriority1').value.trim(),
@@ -2602,27 +3351,38 @@ function saveJournalEntry(){
   entry.tomorrow = document.getElementById('journalTomorrowInput').value.trim();
 
   // morning considered "done" if objective or at least one priority or mood/sleepQ filled in
-  const morningFilled = !!(entry.objective || entry.priorities.length || entry.mood || entry.sleepQ || entry.distraction || entry.morningNotes);
+  const morningFilled = !!(entry.objective || entry.priorities.length || curMood || entry.sleepQ || entry.distraction || entry.morningNotes);
   const nightFilled = !!(entry.win || entry.mistake || entry.lesson || entry.gratitude || entry.rating || entry.tomorrow);
 
-  if(morningFilled && !wasMorningDone){ entry.morningDoneAt = Date.now(); addXp(5); showToast('Morning journal saved · +5 XP'); }
-  else if(!morningFilled){ entry.morningDoneAt = null; }
-  else { showToast('Journal updated'); }
+  let toastMsg = '';
+  if(morningFilled && !wasMorningDone){
+    entry.morningDoneAt = Date.now();
+    addXp(5, journalDate);
+    toastMsg = 'Morning journal saved · +5 XP';
+  } else if(!morningFilled){
+    entry.morningDoneAt = null;
+  }
 
-  if(nightFilled && !wasNightDone){ entry.nightDoneAt = Date.now(); addXp(5); }
-  else if(!nightFilled){ entry.nightDoneAt = null; }
+  if(nightFilled && !wasNightDone){
+    entry.nightDoneAt = Date.now();
+    addXp(5, journalDate);
+    if(!toastMsg) toastMsg = 'Night journal saved · +5 XP';
+  } else if(!nightFilled){
+    entry.nightDoneAt = null;
+  }
 
   // bonus if both completed same day (only award once, when the second half gets completed)
   const nowBothDone = isMorningDone(entry) && isNightDone(entry);
   const wasBothDone = wasMorningDone && wasNightDone;
   if(nowBothDone && !wasBothDone){
-    addXp(15);
-    showToast('🌟 Full day journaled! +15 XP bonus');
+    addXp(15, journalDate);
+    toastMsg = '🌟 Full day journaled! +15 XP bonus';
   }
 
   save();
   renderJournal();
   renderDashboardJournalStatus();
+  showToast(toastMsg || 'Journal updated');
 }
 
 function todaysReminderCount(){
@@ -2702,7 +3462,7 @@ function searchJournal(query){
 
   const matches = entries.filter(({dateKeyStr, e})=>{
     if(dateKeyStr.includes(q)) return true;
-    if(moodMatch && e.mood===moodMatch.val) return true;
+    if(moodMatch && data.mood[dateKeyStr]===moodMatch.val) return true;
     const fields = [e.objective, e.distraction, e.morningNotes, e.win, e.mistake, e.lesson, e.gratitude, e.tomorrow, ...(e.priorities||[])];
     return fields.some(f=>f && f.toLowerCase().includes(q));
   });
@@ -2730,7 +3490,7 @@ function fitData(){ return data.fitness; }
 // ---- Builtin plan templates (seeded once, then fully editable/deletable) ----
 function seedBuiltinPlansIfEmpty(){
   const fit = fitData();
-  if(fit.plans.length) return;
+  if(fit.plans.length) return false;
   const templates = [
     {name:'Push Pull Legs', days:[
       {name:'Push', exerciseNames:['Bench Press','Overhead Press','Tricep Dips']},
@@ -2762,6 +3522,7 @@ function seedBuiltinPlansIfEmpty(){
     fit.plans.push({ id:uid(), name:t.name, builtin:true,
       days: t.days.map(d=>({id:uid(), name:d.name, exerciseNames:[...d.exerciseNames]})) });
   });
+  return true;
 }
 
 // ---- Collapsible sections (generic) ----
@@ -2837,8 +3598,9 @@ function addExercise(){
 
 // ---- Workout plans ----
 function renderPlanList(){
-  seedBuiltinPlansIfEmpty();
-  save();
+  // Only persist when builtin templates were actually seeded — rendering itself must never save
+  // (a save during render would queue a cloud push every time the app refreshes).
+  if(seedBuiltinPlansIfEmpty()) save();
   const container = document.getElementById('planList');
   if(!container) return;
   const fit = fitData();
@@ -3132,7 +3894,17 @@ function saveMeasurementField(field, value){
 
 // ---- Graphs ----
 let fitWeightChartInstance = null, fitFrequencyChartInstance = null;
+function chartTheme(){
+  const light = document.documentElement.getAttribute('data-theme') === 'light';
+  return {
+    tick: light ? '#64748B' : '#8A93A6',
+    grid: light ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.05)',
+    barEmpty: light ? '#CBD5E1' : '#3A4254'
+  };
+}
 function renderFitGraphs(){
+  if(typeof Chart === 'undefined') return; // Chart.js failed to load (offline on first visit etc.) — skip charts, keep app working
+  const ct = chartTheme();
   const wCtx = document.getElementById('fitWeightChart');
   if(wCtx){
     const measurementDates = Object.keys(fitData().measurements).sort();
@@ -3145,7 +3917,7 @@ function renderFitGraphs(){
       fitWeightChartInstance = new Chart(wCtx, {
         type:'line',
         data:{ labels: weightPoints.map(p=>fmtPlainDate(p.date)), datasets:[{ data:weightPoints.map(p=>p.weight), borderColor:'#FB923C', backgroundColor:'rgba(251,146,60,0.15)', fill:true, tension:0.4, pointRadius:3 }]},
-        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ ticks:{color:'#7C8595', font:{size:9}}, grid:{color:'rgba(255,255,255,0.04)'} }, x:{ ticks:{color:'#7C8595', font:{size:9}}, grid:{display:false} } } }
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ ticks:{color:ct.tick, font:{size:9}}, grid:{color:ct.grid} }, x:{ ticks:{color:ct.tick, font:{size:9}}, grid:{display:false} } } }
       });
     }
   }
@@ -3165,7 +3937,7 @@ function renderFitGraphs(){
     fitFrequencyChartInstance = new Chart(fCtx, {
       type:'bar',
       data:{ labels: weeks.map(w=>w.label), datasets:[{ data:weeks.map(w=>w.count), backgroundColor:'#60A5FA', borderRadius:4 }]},
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ ticks:{color:'#7C8595', font:{size:9}, stepSize:1}, grid:{color:'rgba(255,255,255,0.04)'} }, x:{ ticks:{color:'#7C8595', font:{size:9}}, grid:{display:false} } } }
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ ticks:{color:ct.tick, font:{size:9}, stepSize:1}, grid:{color:ct.grid} }, x:{ ticks:{color:ct.tick, font:{size:9}}, grid:{display:false} } } }
     });
   }
 }
@@ -3218,22 +3990,103 @@ function renderFitProgress(){
 
 let notesUnlockedThisSession = false;
 
-function renderNotes(){
-  const key = todayKey(new Date());
-  document.getElementById('notesArea').value = data.notes[key] || '';
-  document.getElementById('notesPinToggleBtn').textContent = data.notesPin ? '🔒' : '🔓';
-  document.getElementById('notesPinToggleBtn').title = data.notesPin ? 'Remove PIN lock' : 'Set PIN lock';
+// ---- Notes PIN hashing (PBKDF2-SHA256 via WebCrypto; simple fallback if unavailable) ----
+async function hashPin(pin, salt){
+  try{
+    if(window.crypto && crypto.subtle && window.TextEncoder){
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash:'SHA-256' }, keyMaterial, 256);
+      return Array.from(new Uint8Array(bits)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){ console.warn('WebCrypto hash unavailable', e); }
+  let h = 0; const s = salt+':'+pin;
+  for(let i=0;i<s.length;i++){ h = ((h<<5)-h+s.charCodeAt(i))|0; }
+  return 'fb'+Math.abs(h).toString(16);
+}
+function hasNotesPin(){
+  return !!(data.notesPinHash || data.notesPin);
+}
+async function setNotesPin(pin){
+  const salt = uid();
+  data.notesPinHash = { salt, hash: await hashPin(pin, salt) };
+  data.notesPin = null;
+}
+async function verifyNotesPin(pin){
+  if(data.notesPinHash && data.notesPinHash.salt){
+    return (await hashPin(pin, data.notesPinHash.salt)) === data.notesPinHash.hash;
+  }
+  if(data.notesPin){
+    if(pin === data.notesPin){
+      await setNotesPin(pin); // transparently migrate legacy plaintext PIN to a hash
+      return true;
+    }
+    return false;
+  }
+  return false;
+}
 
-  const locked = !!data.notesPin && !notesUnlockedThisSession;
+function notesDisplayDate(key){
+  const today = todayKey(new Date());
+  const yest = todayKey(new Date(Date.now()-86400000));
+  if(key===today) return "Today's notes";
+  if(key===yest) return "Yesterday's notes";
+  return new Date(key+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short', day:'numeric', month:'short', year:'numeric'});
+}
+function renderNotes(){
+  const locked = hasNotesPin() && !notesUnlockedThisSession;
   document.getElementById('notesLockedState').style.display = locked ? '' : 'none';
   document.getElementById('notesUnlockedState').style.display = locked ? 'none' : '';
   if(locked) document.getElementById('notesPinUnlockInput').value = '';
+  document.getElementById('notesPinToggleBtn').textContent = hasNotesPin() ? '🔒' : '🔓';
+  document.getElementById('notesPinToggleBtn').title = hasNotesPin() ? 'Remove PIN lock' : 'Set PIN lock';
+  document.getElementById('notesLabel').textContent = notesDisplayDate(notesViewDate);
+  document.getElementById('notesDateInput').value = notesViewDate;
+  const searchInput = document.getElementById('notesSearchInput');
+  if(searchInput && searchInput.value.trim()){
+    searchNotes(searchInput.value);
+  } else {
+    document.getElementById('notesSearchResults').style.display = 'none';
+    document.getElementById('notesEditorArea').style.display = '';
+    document.getElementById('notesArea').value = data.notes[notesViewDate] || '';
+  }
+  const hint = document.getElementById('saveHint');
+  if(hint) hint.textContent = 'saved';
+}
+function searchNotes(query){
+  const q = (query||'').trim().toLowerCase();
+  const resultsEl = document.getElementById('notesSearchResults');
+  const editorEl = document.getElementById('notesEditorArea');
+  if(!q){
+    resultsEl.style.display = 'none';
+    editorEl.style.display = '';
+    document.getElementById('notesArea').value = data.notes[notesViewDate] || '';
+    return;
+  }
+  editorEl.style.display = 'none';
+  resultsEl.style.display = '';
+  const keys = Object.keys(data.notes).filter(k=>(data.notes[k]||'').toLowerCase().includes(q)).sort().reverse();
+  if(!keys.length){
+    resultsEl.innerHTML = '<div class="empty">No notes match "'+escapeHtml(query.trim())+'".</div>';
+    return;
+  }
+  resultsEl.innerHTML = keys.slice(0,60).map(k=>{
+    const text = data.notes[k] || '';
+    const idx = Math.max(0, text.toLowerCase().indexOf(q));
+    const start = Math.max(0, idx-36);
+    const snippet = (start>0?'…':'') + escapeHtml(text.slice(start, idx+q.length+90).replace(/\s+/g,' ')) + '…';
+    return `<div class="journal-entry-summary scale-tap" data-notejump="${k}">
+      <div class="jes-date">${fmtPlainDate(k)}${k===todayKey(new Date())?' · Today':''}</div>
+      <div class="jes-line">${snippet}</div>
+    </div>`;
+  }).join('');
 }
 
 document.getElementById('notesPinToggleBtn').addEventListener('click', ()=>{
-  if(data.notesPin){
+  if(hasNotesPin()){
     openConfirm('Remove PIN lock?', 'Notes will no longer require a PIN to view.', ()=>{
       data.notesPin = null;
+      data.notesPinHash = null;
       notesUnlockedThisSession = false;
       save();
       renderNotes();
@@ -3247,10 +4100,10 @@ document.getElementById('notesPinToggleBtn').addEventListener('click', ()=>{
 });
 document.getElementById('pinSetupCancel').addEventListener('click', ()=>document.getElementById('pinSetupOverlay').classList.remove('show'));
 document.getElementById('pinSetupOverlay').addEventListener('click', (e)=>{ if(e.target.id==='pinSetupOverlay') e.target.classList.remove('show'); });
-document.getElementById('pinSetupConfirm').addEventListener('click', ()=>{
+document.getElementById('pinSetupConfirm').addEventListener('click', async ()=>{
   const pin = document.getElementById('pinSetupInput').value.trim();
   if(pin.length<4 || pin.length>6 || !/^\d+$/.test(pin)){ showToast('PIN must be 4-6 digits'); return; }
-  data.notesPin = pin;
+  await setNotesPin(pin);
   notesUnlockedThisSession = true;
   save();
   document.getElementById('pinSetupOverlay').classList.remove('show');
@@ -3259,16 +4112,40 @@ document.getElementById('pinSetupConfirm').addEventListener('click', ()=>{
 });
 document.getElementById('notesPinUnlockBtn').addEventListener('click', tryUnlockNotes);
 document.getElementById('notesPinUnlockInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryUnlockNotes(); });
-function tryUnlockNotes(){
+async function tryUnlockNotes(){
   const val = document.getElementById('notesPinUnlockInput').value.trim();
-  if(val === data.notesPin){
+  if(!val) return;
+  const ok = await verifyNotesPin(val);
+  if(ok){
     notesUnlockedThisSession = true;
+    save();
     renderNotes();
   } else {
     showToast('Wrong PIN');
     document.getElementById('notesPinUnlockInput').value = '';
   }
 }
+document.getElementById('notesDateInput').addEventListener('change', (e)=>{
+  notesViewDate = e.target.value || todayKey(new Date());
+  const si = document.getElementById('notesSearchInput'); if(si) si.value = '';
+  renderNotes();
+});
+document.getElementById('notesTodayBtn').addEventListener('click', ()=>{
+  notesViewDate = todayKey(new Date());
+  const si = document.getElementById('notesSearchInput'); if(si) si.value = '';
+  renderNotes();
+});
+document.getElementById('notesSearchInput').addEventListener('input', (e)=>{
+  searchNotes(e.target.value);
+});
+document.body.addEventListener('click', (e)=>{
+  const jump = e.target.closest('[data-notejump]');
+  if(jump){
+    notesViewDate = jump.dataset.notejump;
+    document.getElementById('notesSearchInput').value = '';
+    renderNotes();
+  }
+});
 
 function renderWeekStrip(){
   const container = document.getElementById('weekStrip');
@@ -3298,7 +4175,62 @@ function renderWeekStrip(){
   }).join('');
 }
 
+function renderTodayHero(){
+  const el = document.getElementById('todayHero');
+  if(!el) return;
+  const now = new Date();
+  const pk = todayKey(now);
+  const list = data.habits.daily;
+  const doneCount = list.filter(h=>h.history[pk]).length;
+  const pct = list.length ? Math.round((doneCount/list.length)*100) : 0;
+  const streak = calcOverallDayStreak();
+  const hour = now.getHours();
+  const greeting = hour < 5 ? 'Late night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const r = 34;
+  const C = 2 * Math.PI * r;
+  const ringOffset = C * (1 - (list.length ? doneCount/list.length : 0));
+  const tasksDue = data.tasks.filter(t=>!t.done && !t.discarded && t.date && t.date <= pk).length;
+  const entry = data.journal[pk];
+  const jm = isMorningDone(entry), jn = isNightDone(entry);
+  const dateLabel = now.toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long'});
+  const quickHabits = list.map(h=>{
+    const done = !!h.history[pk];
+    const st = calcStreak(h,'daily');
+    return `<button class="hero-habit ${done?'done':''}" data-quickhabit="${h.id}">
+      <span class="hero-check">${done?CHECK_SVG:''}</span>
+      <span class="hero-habit-name">${escapeHtml(h.name)}</span>
+      ${st>0?`<span class="hero-habit-streak">🔥 ${st}</span>`:''}
+    </button>`;
+  }).join('');
+  const journalText = jm && jn ? '📔 Journal complete' : jm ? '🌙 Night journal pending' : jn ? '🌅 Morning journal pending' : '📔 Journal not started';
+  el.innerHTML = `
+    <div class="hero-top">
+      <div>
+        <div class="hero-greeting">${greeting}</div>
+        <div class="hero-date">${dateLabel}</div>
+      </div>
+      <div class="hero-ring-wrap" title="Today's habit completion">
+        <svg viewBox="0 0 84 84" class="hero-ring" aria-hidden="true">
+          <circle class="hero-ring-bg" cx="42" cy="42" r="${r}"/>
+          <circle class="hero-ring-fg" cx="42" cy="42" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}"/>
+        </svg>
+        <div class="hero-ring-label">${list.length ? pct+'%' : '—'}</div>
+      </div>
+    </div>
+    <div class="hero-sub">
+      <span>${list.length ? `<b>${doneCount}/${list.length}</b> habits done today` : 'No daily habits yet'}</span>
+      <span>${streak>0 ? `🔥 <b>${streak}</b>-day streak` : 'Start a streak today'}</span>
+    </div>
+    ${list.length ? `<div class="hero-habits">${quickHabits}</div>` : `<button class="hero-add-btn" data-navto="daily">+ Add your first daily habit</button>`}
+    <div class="hero-chips">
+      <button class="hero-chip" data-navto="tasks">✅ ${tasksDue ? tasksDue+' task'+(tasksDue===1?'':'s')+' due' : 'No tasks due'}</button>
+      <button class="hero-chip" data-navto="journal">${journalText}</button>
+      <button class="hero-chip" data-navto="focus">🎯 Focus</button>
+    </div>`;
+}
+
 function renderDashboard(){
+  renderTodayHero();
   const li = getLevelInfo();
   document.getElementById('headerLvlNum').textContent = li.level;
   document.getElementById('headerXpNum').textContent = li.total+' XP';
@@ -3518,7 +4450,8 @@ function renderDashboardWeeklyChart(){
   const labels = days.map(d=>d.toLocaleDateString('en-IN',{weekday:'short'}));
   const pcts = days.map(d=>calcPeriodCompletion('daily', d));
   const ctx = document.getElementById('dashWeeklyChart');
-  if(!ctx) return;
+  if(!ctx || typeof Chart === 'undefined') return;
+  const ct = chartTheme();
   if(dashWeeklyChartInstance) dashWeeklyChartInstance.destroy();
   const gradient = ctx.getContext('2d').createLinearGradient(0,0,0,160);
   gradient.addColorStop(0,'rgba(52,211,153,0.35)');
@@ -3530,8 +4463,8 @@ function renderDashboardWeeklyChart(){
       responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=>c.parsed.y+'% complete' } } },
       scales:{
-        y:{ min:0, max:100, ticks:{ color:'#7C8595', font:{size:9}, callback:(v)=>v+'%' }, grid:{ color:'rgba(255,255,255,0.04)' } },
-        x:{ ticks:{ color:'#7C8595', font:{size:9} }, grid:{ display:false } }
+        y:{ min:0, max:100, ticks:{ color:ct.tick, font:{size:9}, callback:(v)=>v+'%' }, grid:{ color:ct.grid } },
+        x:{ ticks:{ color:ct.tick, font:{size:9} }, grid:{ display:false } }
       }
     }
   });
@@ -3632,6 +4565,8 @@ function renderSleep(){
   const labels = days.map(d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}));
 
   const lineCtx = document.getElementById('sleepLineChart');
+  if(!lineCtx || typeof Chart === 'undefined') return; // keep stats above working even if charts can't load
+  const ct = chartTheme();
   if(sleepLineChartInstance) sleepLineChartInstance.destroy();
   const grad = lineCtx.getContext('2d').createLinearGradient(0,0,0,200);
   grad.addColorStop(0,'rgba(96,165,250,0.35)');
@@ -3641,21 +4576,22 @@ function renderSleep(){
     data:{ labels, datasets:[{ data:vals, borderColor:'#60A5FA', backgroundColor:grad, fill:true, tension:0.35, spanGaps:true, pointRadius:n>30?0:3, pointBackgroundColor:'#60A5FA', borderWidth:2 }]},
     options:{ responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> c.parsed.y!=null ? c.parsed.y+'h sleep' : 'no data' } } },
-      scales:{ y:{ min:4, max:10, ticks:{ color:'#7C8595', font:{size:9}, callback:(v)=>v+'h' }, grid:{ color:'rgba(255,255,255,0.04)' } },
-        x:{ ticks:{ color:'#7C8595', font:{size:9}, maxRotation:0, autoSkip:true }, grid:{ display:false } } }
+      scales:{ y:{ min:4, max:10, ticks:{ color:ct.tick, font:{size:9}, callback:(v)=>v+'h' }, grid:{ color:ct.grid } },
+        x:{ ticks:{ color:ct.tick, font:{size:9}, maxRotation:0, autoSkip:true }, grid:{ display:false } } }
     }
   });
 
   const barCtx = document.getElementById('sleepBarChart');
+  if(!barCtx) return;
   if(sleepBarChartInstance) sleepBarChartInstance.destroy();
-  const barColors = vals.map(v=> v==null?'#3A4254' : (v>=7?'#3A6BC4':(v>=6?'#FBBF24':'#F87171')));
+  const barColors = vals.map(v=> v==null?ct.barEmpty : (v>=7?'#3A6BC4':(v>=6?'#FBBF24':'#F87171')));
   sleepBarChartInstance = new Chart(barCtx, {
     type:'bar',
     data:{ labels, datasets:[{ data:vals, backgroundColor:barColors, borderRadius:4, maxBarThickness:22 }]},
     options:{ responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{display:false} },
-      scales:{ y:{ min:0, max:10, ticks:{ color:'#7C8595', font:{size:9} }, grid:{ color:'rgba(255,255,255,0.04)' } },
-        x:{ ticks:{ color:'#7C8595', font:{size:9}, maxRotation:0, autoSkip:true }, grid:{ display:false } } }
+      scales:{ y:{ min:0, max:10, ticks:{ color:ct.tick, font:{size:9} }, grid:{ color:ct.grid } },
+        x:{ ticks:{ color:ct.tick, font:{size:9}, maxRotation:0, autoSkip:true }, grid:{ display:false } } }
     }
   });
 }
@@ -3849,11 +4785,10 @@ function getCompletionForDay(dateObj){
   return doneCount/list.length;
 }
 function heatColor(pct){
-  if(pct===null) return '#1A1F2B';
-  if(pct===0) return '#1A1F2B';
-  if(pct<0.5) return '#3A4254';
-  if(pct<1) return '#1F7A4D';
-  return '#34D399';
+  if(pct===null || pct===0) return 'var(--hm-empty)';
+  if(pct<0.5) return 'var(--hm-low)';
+  if(pct<1) return 'var(--hm-mid)';
+  return 'var(--hm-high)';
 }
 
 function renderMonthHeatmap(){
@@ -3871,7 +4806,7 @@ function renderMonthHeatmap(){
     const isFuture = d > today;
     const isToday = todayKey(d) === todayKey(today);
     const pct = isFuture ? null : getCompletionForDay(d);
-    const color = isFuture ? '#14171F' : heatColor(pct);
+    const color = isFuture ? 'var(--panel-2)' : heatColor(pct);
     html += `<div class="hm-cell ${isFuture?'future':''} ${isToday?'today':''}" style="background:${color};" title="${todayKey(d)}: ${pct!==null?Math.round(pct*100)+'%':'—'}"></div>`;
   }
   grid.innerHTML = html;
@@ -3904,7 +4839,7 @@ function renderYearHeatmap(){
       if(d.getFullYear()!==y) return `<div class="year-cell" style="opacity:0;"></div>`;
       const isFuture = d > today;
       const pct = isFuture ? null : getCompletionForDay(d);
-      const color = isFuture ? '#14171F' : heatColor(pct);
+      const color = isFuture ? 'var(--panel-2)' : heatColor(pct);
       return `<div class="year-cell" style="background:${color};" title="${todayKey(d)}"></div>`;
     }).join('') + `</div>`;
   }).join('');
@@ -3934,7 +4869,27 @@ function renderAll(){
   renderAnalytics();
   renderAchievements();
   renderHeatmap();
+  if(typeof renderFocusStats === 'function') renderFocusStats();
 }
+
+// Detect midnight rollover while the app stays open (or wakes from sleep) and refresh.
+function checkDayRollover(){
+  const nowDay = todayKey(new Date());
+  if(!lastKnownDay){ lastKnownDay = nowDay; return false; }
+  if(nowDay === lastKnownDay) return false;
+  const prevDay = lastKnownDay;
+  lastKnownDay = nowDay;
+  if(dailyViewDate === prevDay) dailyViewDate = nowDay;
+  if(journalViewDate === prevDay) journalViewDate = nowDay;
+  if(notesViewDate === prevDay) notesViewDate = nowDay;
+  const di = document.getElementById('dailyDateInput'); if(di) di.value = dailyViewDate;
+  const td = document.getElementById('todayDate');
+  if(td) td.textContent = new Date().toLocaleDateString('en-IN',{ day:'numeric', month:'short' });
+  try{ renderAll(); }catch(e){ console.warn('Rollover render failed:', e); }
+  try{ createAutoBackup('daily'); renderAutoBackups(); }catch(e){}
+  return true;
+}
+setInterval(checkDayRollover, 30000);
 
 const VIEW_GROUPS = {
   track: {label:'Track', views:[
@@ -3969,7 +4924,9 @@ function renderGroupBar(v){
   const targetView = document.getElementById('view-'+v);
   targetView.prepend(bar);
 }
-function switchView(v){
+function switchView(v, opts){
+  opts = opts || {};
+  if(!v || !document.getElementById('view-'+v)) v = 'dashboard';
   document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
   document.getElementById('view-'+v).classList.add('active');
   document.querySelectorAll('.tab[data-view]').forEach(el=>el.classList.toggle('active', el.dataset.view===v));
@@ -3984,14 +4941,24 @@ function switchView(v){
   if(v==='tasks') renderTasks();
   if(v==='goals') renderGoals();
   if(v==='journal') renderJournal();
+  if(v==='notes') renderNotes();
+  if(v==='sleep') renderSleep();
   if(v==='fit-workout') renderFitWorkout();
   if(v==='fit-progress') renderFitProgress();
   if(v==='settings'){
-    const el = document.getElementById('settingsEmail');
-    if(el) el.textContent = (currentUser && currentUser.email) ? currentUser.email : 'Not signed in';
+    updateSettingsUI();
+    renderAutoBackups();
   }
   if(v==='focus') renderFocusStats();
+  if(!opts.skipHash){
+    try{ if(location.hash.slice(1) !== v) history.pushState(null, '', '#'+v); }catch(e){}
+  }
+  if(!opts.keepScroll){ try{ window.scrollTo(0,0); }catch(e){} }
 }
+window.addEventListener('hashchange', ()=>{
+  const v = (location.hash || '').slice(1);
+  if(v && document.getElementById('view-'+v)) switchView(v, { skipHash: true });
+});
 
 // ---- Event delegation ----
 document.body.addEventListener('click', (e)=>{
@@ -4060,21 +5027,27 @@ document.body.addEventListener('click', (e)=>{
     if(!habit) return;
     if(action==='toggle'){
       const dateForFreq = freq==='daily' ? new Date(dailyViewDate+'T00:00:00') : new Date();
-      const pk = periodKeyFor(freq, dateForFreq);
-      const wasOn = !!habit.history[pk];
-      habit.history[pk] = !wasOn;
-      const xpAmount = DIFF_XP[habit.difficulty] || 10;
-      if(!wasOn){ addXp(xpAmount, todayKey(dateForFreq)); }
-      else { removeXp(xpAmount, todayKey(dateForFreq)); }
-      save(); renderAll();
-    } else if(action==='delete'){
-      data.habits[freq] = data.habits[freq].filter(h=>h.id!==id);
-      save(); renderAll();
-    } else if(action==='expand'){
-      habitEl.classList.toggle('note-expanded');
+      toggleHabitForDate(habit, freq, dateForFreq);
+    } else if(action==='detail'){
+      openHabitDetail(habit, freq);
+    } else if(action==='menu'){
+      openHabitMenu(habit, freq);
     } else if(action==='reminder'){
       openReminderModal(habit, freq);
+    } else if(action==='delete'){
+      openConfirm('Delete "'+habit.name+'"?', 'Its completion history will be removed too. This cannot be undone.', ()=>{
+        data.habits[freq] = data.habits[freq].filter(h=>h.id!==id);
+        save(); renderAll();
+        showToast('Habit deleted');
+      });
     }
+    return;
+  }
+
+  const quickHabitEl = e.target.closest('[data-quickhabit]');
+  if(quickHabitEl){
+    const qh = data.habits.daily.find(h=>h.id===quickHabitEl.dataset.quickhabit);
+    if(qh) toggleHabitForDate(qh, 'daily', new Date());
     return;
   }
 
@@ -4243,10 +5216,14 @@ document.body.addEventListener('click', (e)=>{
   }
   const jmoodEl = e.target.closest('[data-jmood]');
   if(jmoodEl){
-    const entry = getJournalEntry(journalViewDate);
     const val = parseInt(jmoodEl.dataset.jmood,10);
-    entry.mood = entry.mood===val ? null : val;
-    renderJournalMoodRow(entry);
+    if(data.mood[journalViewDate] === val) delete data.mood[journalViewDate];
+    else data.mood[journalViewDate] = val;
+    renderJournalMoodRow(getJournalEntry(journalViewDate), journalViewDate);
+    save();
+    if(journalViewDate === todayKey(new Date())){
+      try{ renderMoodPicker(); }catch(err){}
+    }
     return;
   }
   const jratingEl = e.target.closest('[data-jrating]');
@@ -4330,7 +5307,7 @@ document.body.addEventListener('click', (e)=>{
   }
 });
 
-// ---- Habit reminders (logic-only; no push notifications in this PWA yet) ----
+// ---- Habit reminders (v1 engine: fires browser notification + in-app banner while GRID is open) ----
 let reminderEditingHabitId = null, reminderEditingFreq = null;
 let reminderSelectedDays = [];
 
@@ -4391,6 +5368,58 @@ document.body.addEventListener('click', (e)=>{
   const presetEl = e.target.closest('[data-rpreset]');
   if(presetEl){ document.getElementById('reminderTextInput').value = presetEl.dataset.rpreset; }
 });
+
+// ---- Reminder engine: once per habit per day, fires at/after reminder time (within 3h window) ----
+const REMINDER_FIRED_KEY = 'grid-reminder-fired';
+function getReminderFiredMap(){
+  try{
+    const m = JSON.parse(localStorage.getItem(REMINDER_FIRED_KEY)||'{}');
+    return (m && typeof m==='object') ? m : {};
+  }catch(e){ return {}; }
+}
+function reminderDueOnDay(r, now){
+  if(!r || r.mode==='none' || !r.time) return false;
+  const dow = now.getDay() + 1; // our scheme: 1=Sun..7=Sat
+  if(r.mode==='daily') return true;
+  if(r.mode==='weekdays') return dow>=2 && dow<=6; // Mon-Fri
+  if(r.mode==='custom') return Array.isArray(r.days) && r.days.includes(dow);
+  return false;
+}
+function checkHabitReminders(){
+  try{
+    const now = new Date();
+    const today = todayKey(now);
+    const nowMins = now.getHours()*60 + now.getMinutes();
+    const fired = getReminderFiredMap();
+    let changed = false;
+    // prune entries from previous days (keeps storage tiny)
+    Object.keys(fired).forEach(k=>{ if(!k.startsWith(today+':')){ delete fired[k]; changed = true; } });
+    ['daily','weekly','monthly'].forEach(freq=>{
+      const pk = periodKeyFor(freq, now);
+      (data.habits[freq]||[]).forEach(h=>{
+        const r = h.reminder;
+        if(!reminderDueOnDay(r, now)) return;
+        if(h.history && h.history[pk]) return; // already completed for this period
+        const parts = String(r.time).split(':').map(Number);
+        const remMins = (parts[0]||0)*60 + (parts[1]||0);
+        if(nowMins < remMins) return;
+        if(nowMins - remMins > 180) return; // missed by more than 3h — skip instead of spamming
+        const key = today+':'+h.id;
+        if(fired[key]) return;
+        fired[key] = true;
+        changed = true;
+        const cat = getCatMeta(h.category);
+        const body = (r.text && r.text.trim())
+          ? r.text.trim()
+          : ((cat.emoji||'') + ' Time for "' + h.name + '" — keep your streak alive.');
+        notifyUser('GRID reminder · ' + h.name, body);
+        showToast('🔔 Reminder: ' + h.name);
+      });
+    });
+    if(changed) localStorage.setItem(REMINDER_FIRED_KEY, JSON.stringify(fired));
+  }catch(e){ console.warn('Reminder check failed:', e); }
+}
+setInterval(checkHabitReminders, 30000);
 
 // ---- Drag-and-drop habit reordering ----
 let dragSrcId = null, dragSrcFreq = null;
@@ -4611,44 +5640,75 @@ function addTask(){
 
 let notesTimer = null;
 document.getElementById('notesArea').addEventListener('input', (e)=>{
-  const key = todayKey(new Date());
-  data.notes[key] = e.target.value;
+  data.notes[notesViewDate] = e.target.value;
+  if(!e.target.value) delete data.notes[notesViewDate];
   document.getElementById('saveHint').textContent = 'saving...';
   clearTimeout(notesTimer);
-  notesTimer = setTimeout(()=>{ save(); document.getElementById('saveHint').textContent = 'saved'; }, 500);
+  notesTimer = setTimeout(()=>{ save(); const h=document.getElementById('saveHint'); if(h) h.textContent = 'saved'; }, 500);
 });
 
-// ---- Add Habit Modal ----
+// ---- Add / Edit Habit Modal ----
 let modalFreq = 'daily';
-function renderModalCatRow(){
+let editingHabitId = null;
+function renderModalCatRow(selectedId){
   const row = document.getElementById('modalCatRow');
-  row.innerHTML = data.categories.map((c,i)=>`<div class="freq-opt ${i===0?'sel':''}" data-catopt="${c.id}" style="flex:0 0 auto; padding:8px 12px;">${c.emoji} ${c.name}</div>`).join('');
+  const sel = selectedId || (data.categories[0] && data.categories[0].id) || 'custom';
+  row.innerHTML = data.categories.map(c=>`<div class="freq-opt ${c.id===sel?'sel':''}" data-catopt="${c.id}" style="flex:0 0 auto; padding:8px 12px;">${c.emoji} ${c.name}</div>`).join('');
 }
 function openModal(freq){
   modalFreq = freq;
+  editingHabitId = null;
   document.getElementById('modalTitle').textContent = 'New '+freq+' habit';
   document.getElementById('modalInput').value = '';
   document.getElementById('modalWhyInput').value = '';
+  document.getElementById('modalConfirm').textContent = 'Add habit';
   renderModalCatRow();
   document.querySelectorAll('#modalDiffRow [data-diff]').forEach((el,i)=>el.classList.toggle('sel', i===0));
   document.getElementById('modalOverlay').classList.add('show');
   setTimeout(()=>document.getElementById('modalInput').focus(), 100);
 }
-function closeModal(){ document.getElementById('modalOverlay').classList.remove('show'); }
+function openEditHabitModal(habit, freq){
+  modalFreq = freq;
+  editingHabitId = habit.id;
+  document.getElementById('modalTitle').textContent = 'Edit habit';
+  document.getElementById('modalInput').value = habit.name || '';
+  document.getElementById('modalWhyInput').value = habit.note || '';
+  document.getElementById('modalConfirm').textContent = 'Save changes';
+  renderModalCatRow(habit.category);
+  document.querySelectorAll('#modalDiffRow [data-diff]').forEach(el=>el.classList.toggle('sel', el.dataset.diff===habit.difficulty));
+  document.getElementById('modalOverlay').classList.add('show');
+  setTimeout(()=>document.getElementById('modalInput').focus(), 100);
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  editingHabitId = null;
+}
 document.getElementById('modalCancel').addEventListener('click', closeModal);
 document.getElementById('modalOverlay').addEventListener('click', (e)=>{ if(e.target.id==='modalOverlay') closeModal(); });
 document.getElementById('modalConfirm').addEventListener('click', confirmAddHabit);
 document.getElementById('modalInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') confirmAddHabit(); });
 function confirmAddHabit(){
   const val = document.getElementById('modalInput').value.trim();
-  if(!val) return;
+  if(!val){ showToast('Habit name is required'); return; }
   const catEl = document.querySelector('#modalCatRow [data-catopt].sel');
   const diffEl = document.querySelector('#modalDiffRow [data-diff].sel');
   const category = catEl ? catEl.dataset.catopt : (data.categories[0]?.id || 'custom');
   const difficulty = diffEl ? diffEl.dataset.diff : 'easy';
   const note = document.getElementById('modalWhyInput').value.trim();
-  const order = data.habits[modalFreq].length;
-  data.habits[modalFreq].push({ id: uid(), name: val, createdAt: Date.now(), history: {}, category, difficulty, note, order });
+  if(editingHabitId){
+    const habit = data.habits[modalFreq].find(h=>h.id===editingHabitId);
+    if(habit){
+      habit.name = val;
+      habit.category = category;
+      habit.difficulty = difficulty;
+      habit.note = note;
+      showToast('Habit updated');
+    }
+  } else {
+    const order = data.habits[modalFreq].length;
+    data.habits[modalFreq].push({ id: uid(), name: val, createdAt: Date.now(), history: {}, category, difficulty, note, order, reminder: { mode:'none', time:null, days:[], text:'' } });
+    showToast('Habit added');
+  }
   save();
   closeModal();
   renderAll();
@@ -4814,14 +5874,18 @@ document.getElementById('sleepModalConfirm').addEventListener('click', ()=>{
 
 // ---- Data management ----
 document.getElementById('exportBtn').addEventListener('click', ()=>{
-  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'grid-backup-'+todayKey(new Date())+'.json';
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('Backup downloaded');
+  try{
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'grid-backup-'+todayKey(new Date())+'.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    showToast('Backup downloaded');
+  }catch(e){ showToast('Export failed'); }
 });
 document.getElementById('importBtn').addEventListener('click', ()=>document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', (e)=>{
@@ -4829,30 +5893,39 @@ document.getElementById('importFile').addEventListener('change', (e)=>{
   if(!file) return;
   const reader = new FileReader();
   reader.onload = (ev)=>{
+    let parsed;
     try{
-      const parsed = JSON.parse(ev.target.result);
-      openConfirm('Import data?', 'This will overwrite your current data with the backup file. This cannot be undone.', ()=>{
-        data = parsed;
-        ensureDefaults();
-        save();
-        renderAll();
-        showToast('Data imported successfully');
-      });
-    }catch(err){ showToast('Invalid backup file'); }
+      parsed = JSON.parse(ev.target.result);
+      if(!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Not a GRID backup');
+    }catch(err){ showToast('Invalid backup file'); return; }
+    openConfirm('Import data?', 'This will replace your current data with the backup file. Your current data is snapshotted first.', ()=>{
+      createAutoBackup('pre-import');
+      data = parsed;
+      ensureDefaults();
+      save();
+      renderAll();
+      updateSettingsUI();
+      renderAutoBackups();
+      showToast('Data imported successfully');
+    });
   };
   reader.readAsText(file);
   e.target.value = '';
 });
 document.getElementById('resetBtn').addEventListener('click', ()=>{
-  openConfirm('Reset all data?', 'This will permanently delete all habits, tasks, notes, sleep logs, XP, and achievements. This cannot be undone.', ()=>{
-    localStorage.removeItem(STORAGE_KEY_V2);
-    localStorage.removeItem(STORAGE_KEY);
+  openConfirm('Reset all data?', 'This will permanently delete all habits, tasks, notes, sleep logs, XP, and achievements. A snapshot of your current data is kept in Auto-backups first.', ()=>{
+    createAutoBackup('pre-reset');
     data = {
+      schemaVersion: 5,
       habits: { daily: [], weekly: [], monthly: [] }, tasks: [], notes: {}, sleep: {},
-      categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)), xp:{total:0,log:{}}, unlockedAchievements: []
+      categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)), xp:{total:0,log:{}}, unlockedAchievements: [],
+      journal: {}, goals: [], focusSessions: [], mood: {}
     };
+    ensureDefaults();
     save();
     renderAll();
+    updateSettingsUI();
+    renderAutoBackups();
     showToast('All data reset');
   });
 });
@@ -4941,62 +6014,180 @@ document.getElementById('confirmModalConfirm').addEventListener('click', ()=>{
 document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN',{ day:'numeric', month:'short' });
 document.getElementById('dailyDateInput').value = dailyViewDate;
 
-// ---- Focus / Pomodoro timer ----
+// ---- Focus / Pomodoro timer (timestamp-based: survives backgrounding, tab close & reload) ----
+let focusMode = 'focus'; // 'focus' | 'break'
 let focusTotalSeconds = 25*60;
 let focusRemainingSeconds = 25*60;
-let focusInterval = null;
+let focusEndsAt = null;
+let focusTicking = null;
 let focusRunning = false;
 let focusSessionNum = 1;
+let focusWakeLock = null;
+let focusAudioCtx = null;
 const FOCUS_RING_CIRCUMFERENCE = 553;
 
-function updateFocusDisplay(){
-  const mins = Math.floor(focusRemainingSeconds/60);
-  const secs = focusRemainingSeconds%60;
-  document.getElementById('focusTimeDisplay').textContent = String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
-  const progress = 1 - (focusRemainingSeconds/focusTotalSeconds);
-  document.getElementById('focusRingProgress').style.strokeDashoffset = (progress*FOCUS_RING_CIRCUMFERENCE);
-  document.getElementById('focusSessionCount').textContent = 'Session '+focusSessionNum;
+function saveFocusState(){
+  try{
+    localStorage.setItem(FOCUS_STORAGE_KEY, JSON.stringify({
+      mode: focusMode,
+      totalSeconds: focusTotalSeconds,
+      remainingSeconds: focusRemainingSeconds,
+      endsAt: focusRunning ? focusEndsAt : null,
+      sessionNum: focusSessionNum
+    }));
+  }catch(e){}
 }
-
+function loadFocusState(){
+  try{
+    const raw = localStorage.getItem(FOCUS_STORAGE_KEY);
+    if(!raw) return;
+    const s = JSON.parse(raw);
+    if(!s) return;
+    focusMode = s.mode==='break' ? 'break' : 'focus';
+    focusTotalSeconds = (typeof s.totalSeconds==='number' && s.totalSeconds>0) ? s.totalSeconds : 25*60;
+    focusSessionNum = s.sessionNum || 1;
+    if(s.endsAt){
+      focusEndsAt = s.endsAt;
+      focusRemainingSeconds = Math.max(0, Math.ceil((s.endsAt - Date.now())/1000));
+      focusRunning = true;
+    } else {
+      focusEndsAt = null;
+      focusRemainingSeconds = (typeof s.remainingSeconds==='number' && s.remainingSeconds>=0) ? Math.min(s.remainingSeconds, focusTotalSeconds) : focusTotalSeconds;
+      focusRunning = false;
+    }
+  }catch(e){}
+}
+function updateFocusDisplay(){
+  const display = document.getElementById('focusTimeDisplay');
+  if(!display) return;
+  const rem = Math.max(0, focusRemainingSeconds);
+  const mins = Math.floor(rem/60);
+  const secs = rem%60;
+  display.textContent = String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+  const progress = focusTotalSeconds ? 1 - (rem/focusTotalSeconds) : 0;
+  const ring = document.getElementById('focusRingProgress');
+  ring.style.strokeDashoffset = Math.min(FOCUS_RING_CIRCUMFERENCE, Math.max(0, progress*FOCUS_RING_CIRCUMFERENCE));
+  ring.setAttribute('stroke', focusMode==='break' ? '#60A5FA' : '#A78BFA');
+  document.getElementById('focusSessionCount').textContent = focusMode==='break' ? 'Break time' : 'Session '+focusSessionNum;
+}
+function updateFocusButtons(){
+  const startBtn = document.getElementById('focusStartBtn');
+  const pauseBtn = document.getElementById('focusPauseBtn');
+  const label = document.getElementById('focusModeLabel');
+  if(!startBtn || !pauseBtn) return;
+  startBtn.style.display = focusRunning ? 'none' : '';
+  pauseBtn.style.display = focusRunning ? '' : 'none';
+  startBtn.textContent = (focusRemainingSeconds < focusTotalSeconds && focusRemainingSeconds > 0) ? 'Resume' : 'Start';
+  if(label) label.textContent = focusMode==='break' ? 'Break time' : 'Focus session';
+}
+async function requestWakeLock(){
+  try{
+    if(!('wakeLock' in navigator) || !focusRunning) return;
+    if(focusWakeLock) return;
+    focusWakeLock = await navigator.wakeLock.request('screen');
+    focusWakeLock.addEventListener('release', ()=>{ focusWakeLock = null; });
+  }catch(e){ focusWakeLock = null; }
+}
+function releaseWakeLock(){
+  try{ if(focusWakeLock){ focusWakeLock.release(); focusWakeLock = null; } }catch(e){}
+}
+function playChime(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!focusAudioCtx) focusAudioCtx = new AC();
+    if(focusAudioCtx.state === 'suspended') focusAudioCtx.resume();
+    const ctx = focusAudioCtx;
+    const now = ctx.currentTime;
+    [0, 0.28].forEach((offset, i)=>{
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = i===0 ? 660 : 880;
+      gain.gain.setValueAtTime(0.0001, now+offset);
+      gain.gain.exponentialRampToValueAtTime(0.22, now+offset+0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now+offset+0.45);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now+offset); osc.stop(now+offset+0.5);
+    });
+  }catch(e){}
+}
+function notifyUser(title, body){
+  try{
+    if(!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = { body, icon:'icon-192.png', badge:'icon-192.png', tag: 'grid-'+Date.now() };
+    if(navigator.serviceWorker && navigator.serviceWorker.ready && navigator.serviceWorker.controller){
+      navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>{ try{ new Notification(title, opts); }catch(e){} });
+    } else {
+      new Notification(title, opts);
+    }
+  }catch(e){}
+}
+function tickFocusTimer(){
+  if(!focusRunning || !focusEndsAt) return;
+  const rem = Math.max(0, Math.ceil((focusEndsAt - Date.now())/1000));
+  if(rem <= 0){
+    focusRemainingSeconds = 0;
+    updateFocusDisplay();
+    completeFocusSession();
+    return;
+  }
+  if(rem !== focusRemainingSeconds){
+    focusRemainingSeconds = rem;
+    updateFocusDisplay();
+  }
+}
+function ensureFocusTicker(){
+  if(focusTicking) return;
+  focusTicking = setInterval(tickFocusTimer, 250);
+}
 function startFocusTimer(){
   if(focusRunning) return;
+  if(focusRemainingSeconds <= 0) focusRemainingSeconds = focusTotalSeconds;
   focusRunning = true;
-  document.getElementById('focusStartBtn').style.display = 'none';
-  document.getElementById('focusPauseBtn').style.display = '';
-  focusInterval = setInterval(()=>{
-    focusRemainingSeconds--;
-    updateFocusDisplay();
-    if(focusRemainingSeconds<=0){
-      clearInterval(focusInterval);
-      focusRunning = false;
-      document.getElementById('focusStartBtn').style.display = '';
-      document.getElementById('focusPauseBtn').style.display = 'none';
-      completeFocusSession();
-    }
-  }, 1000);
+  focusEndsAt = Date.now() + focusRemainingSeconds*1000;
+  ensureFocusTicker();
+  requestWakeLock();
+  updateFocusButtons(); updateFocusDisplay(); saveFocusState();
 }
 function pauseFocusTimer(){
+  if(!focusRunning) return;
+  if(focusEndsAt) focusRemainingSeconds = Math.max(0, Math.ceil((focusEndsAt - Date.now())/1000));
   focusRunning = false;
-  clearInterval(focusInterval);
-  document.getElementById('focusStartBtn').style.display = '';
-  document.getElementById('focusPauseBtn').style.display = 'none';
+  focusEndsAt = null;
+  releaseWakeLock();
+  updateFocusButtons(); updateFocusDisplay(); saveFocusState();
 }
 function resetFocusTimer(){
-  pauseFocusTimer();
+  if(focusRunning) pauseFocusTimer();
   focusRemainingSeconds = focusTotalSeconds;
-  updateFocusDisplay();
+  updateFocusButtons(); updateFocusDisplay(); saveFocusState();
 }
 function completeFocusSession(){
-  const mins = Math.round(focusTotalSeconds/60);
-  data.focusSessions.push({ id: uid(), completedAt: Date.now(), durationMins: mins, dateKey: todayKey(new Date()) });
-  // award a little XP for completing a focus session (only for sessions 10+ mins, treat as a "habit-like" win)
-  if(mins >= 10){ addXp(15, todayKey(new Date())); save(); }
-  focusSessionNum++;
-  resetFocusTimer();
-  renderFocusStats();
-  showToast('🎯 Focus session complete! +15 XP');
+  const wasBreak = focusMode === 'break';
+  const mins = Math.max(1, Math.round(focusTotalSeconds/60));
+  focusRunning = false;
+  focusEndsAt = null;
+  releaseWakeLock();
+  if(wasBreak){
+    showToast('☕ Break over — ready to focus?');
+    notifyUser('Break over', 'Time to get back to focus.');
+  } else {
+    data.focusSessions.push({ id: uid(), completedAt: Date.now(), durationMins: mins, dateKey: todayKey(new Date()) });
+    let gained = 0;
+    if(mins >= 10){ addXp(15, todayKey(new Date())); gained = 15; }
+    save();
+    showToast(gained ? '🎯 Focus session complete! +15 XP' : '🎯 Focus session complete ('+mins+' min)');
+    notifyUser('Focus session complete', mins+' min done'+(gained ? ' · +15 XP' : '')+' — take a 5 min break.');
+  }
+  playChime();
+  if(!wasBreak) focusSessionNum++;
+  focusRemainingSeconds = focusTotalSeconds;
+  focusMode = wasBreak ? 'break' : 'focus';
+  saveFocusState();
+  updateFocusButtons(); updateFocusDisplay();
+  try{ renderFocusStats(); }catch(e){}
 }
-
 document.getElementById('focusStartBtn').addEventListener('click', startFocusTimer);
 document.getElementById('focusPauseBtn').addEventListener('click', pauseFocusTimer);
 document.getElementById('focusResetBtn').addEventListener('click', resetFocusTimer);
@@ -5007,23 +6198,208 @@ document.body.addEventListener('click', (e)=>{
     document.querySelectorAll('#focusPresetRow [data-focusmins]').forEach(el=>el.classList.remove('sel'));
     presetEl.classList.add('sel');
     const mins = parseInt(presetEl.dataset.focusmins,10);
-    pauseFocusTimer();
+    if(focusRunning) pauseFocusTimer();
+    focusMode = mins<=5 ? 'break' : 'focus';
     focusTotalSeconds = mins*60;
     focusRemainingSeconds = mins*60;
-    document.getElementById('focusModeLabel').textContent = mins<=5 ? 'Break time' : 'Focus session';
-    updateFocusDisplay();
+    updateFocusButtons(); updateFocusDisplay(); saveFocusState();
   }
 });
 
 function renderFocusStats(){
   const today = todayKey(new Date());
   const todaySessions = data.focusSessions.filter(s=>s.dateKey===today);
-  document.getElementById('focusSessionsToday').textContent = todaySessions.length;
-  const totalMinsToday = todaySessions.reduce((a,s)=>a+s.durationMins,0);
-  document.getElementById('focusTimeToday').textContent = totalMinsToday+' min';
-  document.getElementById('focusSessionsTotal').textContent = data.focusSessions.length;
+  const elToday = document.getElementById('focusSessionsToday');
+  if(elToday) elToday.textContent = todaySessions.length;
+  const totalMinsToday = todaySessions.reduce((a,s)=>a+(s.durationMins||0),0);
+  const elMins = document.getElementById('focusTimeToday');
+  if(elMins) elMins.textContent = totalMinsToday+' min';
+  const elTotal = document.getElementById('focusSessionsTotal');
+  if(elTotal) elTotal.textContent = data.focusSessions.length;
+  updateFocusButtons();
   updateFocusDisplay();
 }
+function initFocusTimer(){
+  loadFocusState();
+  updateFocusButtons();
+  updateFocusDisplay();
+  if(focusRunning){
+    ensureFocusTicker();
+    tickFocusTimer(); // if it already finished while the app was closed, complete & log it now
+  }
+}
+
+// ===== Settings, Theme, Notifications wiring (v5) =====
+function getThemePref(){ try{ return localStorage.getItem(THEME_KEY) || 'dark'; }catch(e){ return 'dark'; } }
+function applyTheme(pref){
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  let resolved = pref;
+  if(pref==='auto') resolved = (mq && mq.matches) ? 'light' : 'dark';
+  if(resolved !== 'dark' && resolved !== 'amoled' && resolved !== 'light') resolved = 'dark';
+  document.documentElement.setAttribute('data-theme', resolved);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', resolved==='light' ? '#F4F6FA' : resolved==='amoled' ? '#000000' : '#07090D');
+  document.querySelectorAll('[data-themeopt]').forEach(el=>el.classList.toggle('sel', el.dataset.themeopt===pref));
+}
+function setThemePref(pref){
+  try{ localStorage.setItem(THEME_KEY, pref); }catch(e){}
+  applyTheme(pref);
+  if(booted) renderAll();
+}
+if(window.matchMedia){
+  try{
+    const mqLight = window.matchMedia('(prefers-color-scheme: light)');
+    const onSchemeChange = ()=>{ if(getThemePref()==='auto'){ applyTheme('auto'); if(booted) renderAll(); } };
+    if(mqLight.addEventListener) mqLight.addEventListener('change', onSchemeChange);
+    else if(mqLight.addListener) mqLight.addListener(onSchemeChange);
+  }catch(e){}
+}
+
+function updateNotificationSettingsUI(){
+  const st = document.getElementById('notifyStatusText');
+  const btn = document.getElementById('notifyEnableBtn');
+  if(!st || !btn) return;
+  if(!('Notification' in window)){
+    st.textContent = "Browser notifications aren't supported here — in-app reminder banners still work while GRID is open.";
+    btn.textContent = 'Not supported';
+    btn.disabled = true;
+    return;
+  }
+  const perm = Notification.permission;
+  if(perm==='granted'){
+    st.textContent = 'Notifications are enabled. Reminders and timer alerts appear even when GRID is in the background.';
+    btn.textContent = 'Enabled ✓';
+    btn.disabled = false;
+  } else if(perm==='denied'){
+    st.textContent = 'Blocked in browser settings. In-app reminder banners still work while GRID is open.';
+    btn.textContent = 'Blocked';
+    btn.disabled = false;
+  } else {
+    st.textContent = 'Not enabled yet. In-app banners still work while GRID is open.';
+    btn.textContent = 'Enable notifications';
+    btn.disabled = false;
+  }
+}
+async function enableNotifications(){
+  if(!('Notification' in window)){ showToast('Notifications not supported here'); return; }
+  if(Notification.permission === 'denied'){
+    showToast('Blocked in browser settings — allow notifications for this site');
+    updateNotificationSettingsUI();
+    return;
+  }
+  try{
+    const perm = await Notification.requestPermission();
+    updateNotificationSettingsUI();
+    if(perm==='granted'){
+      showToast('Notifications enabled');
+      notifyUser('GRID notifications are on', 'Habit reminders and timer alerts will appear here.');
+    } else {
+      showToast('Not granted — in-app reminder banners will still work');
+    }
+  }catch(e){ showToast('Could not request permission'); }
+}
+function testNotification(){
+  if(!('Notification' in window)){ showToast('Notifications not supported here'); return; }
+  if(Notification.permission === 'granted'){
+    notifyUser('GRID test notification', 'Notifications are working. This is what reminders look like.');
+    showToast('Test notification sent');
+  } else {
+    enableNotifications();
+  }
+}
+
+function updateSettingsUI(){
+  const emailEl = document.getElementById('settingsEmail');
+  if(!emailEl) return;
+  const subEl = document.getElementById('settingsAuthSub');
+  const authBtn = document.getElementById('settingsAuthBtn');
+  if(currentUser){
+    emailEl.textContent = currentUser.email || 'Signed in';
+    subEl.textContent = 'Signed in · cloud sync active';
+    authBtn.textContent = 'Log out';
+    authBtn.onclick = handleLogout;
+  } else {
+    emailEl.textContent = 'Local only';
+    subEl.textContent = 'Data stays on this device. Sign in to sync across devices.';
+    authBtn.textContent = 'Sign in';
+    authBtn.onclick = showAuthOverlay;
+  }
+  applyTheme(getThemePref());
+  updateNotificationSettingsUI();
+  updateSettingsSyncUI();
+  const ver = document.getElementById('settingsVersion');
+  if(ver) ver.textContent = 'Version '+APP_VERSION;
+}
+
+// Theme option clicks
+document.addEventListener('click', (e)=>{
+  const themeOpt = e.target.closest('[data-themeopt]');
+  if(themeOpt) setThemePref(themeOpt.dataset.themeopt);
+});
+// Notifications buttons
+document.getElementById('notifyEnableBtn').addEventListener('click', enableNotifications);
+document.getElementById('notifyTestBtn').addEventListener('click', testNotification);
+// Sync now
+document.getElementById('syncNowBtn').addEventListener('click', async ()=>{
+  if(!currentUser){ showToast('Sign in to sync to cloud'); return; }
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){
+    showToast("You're offline — changes are saved locally and will sync later");
+    return;
+  }
+  if(syncDirty){
+    const ok = await pushToCloud();
+    showToast(ok ? 'Synced to cloud' : 'Sync failed — will retry automatically');
+  } else {
+    await pullAndMergeCloudData();
+    if(booted) renderAll();
+    showToast(navigator.onLine === false ? 'Offline — will retry when back online' : 'Synced with cloud');
+  }
+});
+// Auto-backup restore/delete (delegated)
+document.getElementById('autoBackupsList').addEventListener('click', (e)=>{
+  const restoreBtn = e.target.closest('[data-backup-restore]');
+  if(restoreBtn){ restoreAutoBackup(parseInt(restoreBtn.dataset.backupRestore,10)); return; }
+  const delBtn = e.target.closest('[data-backup-delete]');
+  if(delBtn){
+    const idx = parseInt(delBtn.dataset.backupDelete,10);
+    const list = getAutoBackups();
+    if(!list[idx]) return;
+    list.splice(idx,1);
+    try{ localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list)); }catch(err){}
+    renderAutoBackups();
+    showToast('Backup deleted');
+  }
+});
+// Habit action menu wiring
+document.getElementById('habitMenuCancel').addEventListener('click', ()=>document.getElementById('habitMenuOverlay').classList.remove('show'));
+document.getElementById('habitMenuOverlay').addEventListener('click', (e)=>{ if(e.target.id==='habitMenuOverlay') e.target.classList.remove('show'); });
+document.getElementById('habitMenuEdit').addEventListener('click', ()=>{
+  const h = (data.habits[habitMenuFreq]||[]).find(x=>x.id===habitMenuHabitId);
+  document.getElementById('habitMenuOverlay').classList.remove('show');
+  if(h) openEditHabitModal(h, habitMenuFreq);
+});
+document.getElementById('habitMenuDetail').addEventListener('click', ()=>{
+  const h = (data.habits[habitMenuFreq]||[]).find(x=>x.id===habitMenuHabitId);
+  document.getElementById('habitMenuOverlay').classList.remove('show');
+  if(h) openHabitDetail(h, habitMenuFreq);
+});
+document.getElementById('habitMenuReminder').addEventListener('click', ()=>{
+  const h = (data.habits[habitMenuFreq]||[]).find(x=>x.id===habitMenuHabitId);
+  document.getElementById('habitMenuOverlay').classList.remove('show');
+  if(h) openReminderModal(h, habitMenuFreq);
+});
+document.getElementById('habitMenuDelete').addEventListener('click', ()=>{
+  const freq = habitMenuFreq, id = habitMenuHabitId;
+  document.getElementById('habitMenuOverlay').classList.remove('show');
+  const h = (data.habits[freq]||[]).find(x=>x.id===id);
+  if(!h) return;
+  openConfirm('Delete "'+h.name+'"?', 'Its completion history will be removed too. This cannot be undone.', ()=>{
+    data.habits[freq] = data.habits[freq].filter(x=>x.id!==id);
+    save(); renderAll();
+    showToast('Habit deleted');
+  });
+});
+document.getElementById('habitDetailOverlay').addEventListener('click', (e)=>{ if(e.target.id==='habitDetailOverlay') e.target.classList.remove('show'); });
 
 // ---- Weekly auto-review ----
 function maybeShowWeeklyReview(){
@@ -5077,22 +6453,78 @@ function finishBoot(){
   document.getElementById('taskDateInput').value = todayKey(new Date());
   selectedQuickDateOffset = 0;
   renderTaskQuickDateRow();
+  lastKnownDay = todayKey(new Date());
+  booted = true;
+  try{ applyTheme(getThemePref()); }catch(e){}
+  try{ initFocusTimer(); }catch(e){ console.warn('Focus init failed', e); }
   renderAll();
+  createAutoBackup('auto');
+  updateSettingsUI();
+  checkHabitReminders();
   setTimeout(maybeShowWeeklyReview, 600);
+  // open deep-linked view from manifest shortcuts / URL hash
+  const hashView = (location.hash || '').slice(1);
+  if(hashView && document.getElementById('view-'+hashView)) switchView(hashView, { skipHash: true });
 }
 
-// Boot sequence: check if already logged in (session persists across visits).
-// If yes -> pull cloud data and go straight in. If no -> show login screen and wait.
+// Boot sequence: if a cloud session exists -> pull cloud data and go straight in.
+// Else if the user previously chose local-only mode -> boot directly, offline.
+// Otherwise show the login overlay and wait for login/sign-up/skip.
+applyTheme(getThemePref());
 checkExistingSession().then((loggedIn) => {
-  if(!loggedIn){
-    // auth overlay stays visible; user will either log in, sign up, or skip
+  if(loggedIn) return;
+  let localMode = false;
+  try{ localMode = localStorage.getItem(LOCAL_MODE_KEY) === '1'; }catch(e){}
+  if(localMode){
+    document.getElementById('authOverlay').classList.add('hide');
+    migrateOldData();
+    finishBoot();
   }
 });
 
-// Register service worker for offline + installable support
+// Register service worker for offline + installable support, with a safe update prompt.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js').catch((err) => {
+    const hadController = !!navigator.serviceWorker.controller;
+    let waitingWorker = null;
+    let refreshing = false;
+    const banner = document.getElementById('updateBanner');
+    const showUpdateBanner = (worker) => {
+      waitingWorker = worker;
+      if(banner) banner.style.display = 'flex';
+    };
+    const reloadBtn = document.getElementById('updateReloadBtn');
+    if(reloadBtn){
+      reloadBtn.addEventListener('click', () => {
+        if(waitingWorker){
+          waitingWorker.postMessage({ type:'SKIP_WAITING' });
+          if(banner) banner.style.display = 'none';
+        } else {
+          location.reload();
+        }
+      });
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if(!hadController || refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('service-worker.js').then((reg) => {
+      if(reg.waiting) showUpdateBanner(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if(!nw) return;
+        nw.addEventListener('statechange', () => {
+          if(nw.state === 'installed' && navigator.serviceWorker.controller){
+            showUpdateBanner(reg.waiting || nw);
+          }
+        });
+      });
+      setInterval(() => { reg.update().catch(()=>{}); }, 30*60*1000);
+      document.addEventListener('visibilitychange', () => {
+        if(document.visibilityState === 'visible') reg.update().catch(()=>{});
+      });
+    }).catch((err) => {
       console.warn('Service worker registration failed:', err);
     });
   });
