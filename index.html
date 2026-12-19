@@ -117,16 +117,38 @@ input,textarea,select{font-family:inherit; background:transparent; color:var(--t
 .settings-gear svg{width:17px; height:17px;}
 .header-right{display:flex; align-items:center; gap:8px;}
 
-/* HOME SECTION CARDS (Track / Do / Reflect entry points) */
-.home-section-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:18px 0;}
-.home-section-card{
+/* HOME QUICK ACTIONS (v5.1) */
+.home-quick-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:8px 0 14px;}
+.home-quick-card{
   background:var(--panel); border:1px solid var(--border); border-radius:var(--radius-sm);
-  padding:16px 10px; text-align:center; transition:all .15s; animation:fadeUp .4s ease backwards;
+  padding:13px 11px; display:flex; flex-direction:column; align-items:flex-start; gap:3px;
+  text-align:left; color:var(--text); min-width:0; transition:all .15s; animation:fadeUp .35s ease backwards;
 }
-.home-section-card:active{transform:scale(0.96); background:var(--panel-2);}
-.home-section-card .hsc-icon{font-size:22px; display:block; margin-bottom:6px;}
-.home-section-card .hsc-label{font-size:11.5px; font-weight:700; color:var(--text);}
-.home-section-card .hsc-sub{font-size:9.5px; color:var(--muted-2); margin-top:2px; font-weight:600;}
+.home-quick-card:active{transform:scale(0.96); background:var(--panel-2);}
+.home-quick-card .hqc-icon{font-size:20px; line-height:1;}
+.home-quick-card .hqc-label{font-size:12px; font-weight:700; margin-top:3px;}
+.home-quick-card .hqc-sub{font-size:10px; color:var(--muted-2); font-weight:600; line-height:1.35; width:100%; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+
+/* HOME MERGED TASKS CARD (v5.1) */
+.home-tasks-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px;}
+.dash-tasks-card .home-tasks-head .dtc-title{margin-bottom:0;}
+.home-add-task-btn{background:var(--panel-2); border:1px solid var(--border-lit); color:var(--text); border-radius:100px; padding:6px 11px; font-size:11px; font-weight:700; white-space:nowrap;}
+.home-add-task-btn:active{transform:scale(0.96);}
+.home-task-group-label{font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted-2); margin:10px 0 2px;}
+.home-task-group-label.today{color:var(--green);}
+.home-task-group-label.overdue{color:var(--red);}
+.home-task-row{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); cursor:pointer;}
+.home-task-row:last-child{border-bottom:none;}
+.home-task-check{width:22px; height:22px; border-radius:7px; border:2px solid var(--muted-2); background:none; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:0; cursor:pointer;}
+.home-task-check svg{width:11px; height:11px; display:none;}
+.home-task-check.on{background:var(--green); border-color:var(--green);}
+.home-task-check.on svg{display:block;}
+.home-task-text{flex:1; min-width:0; font-size:13px; font-weight:500; line-height:1.35; word-break:break-word;}
+.home-task-row.done .home-task-text{text-decoration:line-through; color:var(--muted-2);}
+.home-task-row .todo-date{margin-top:0; flex-shrink:0; white-space:nowrap; font-size:9.5px;}
+.home-task-more{font-size:10.5px; color:var(--muted-2); font-weight:600; text-align:center; padding:8px 0 2px; cursor:pointer;}
+.home-empty-tasks{font-size:12px; color:var(--muted-2); padding:6px 0 2px; line-height:1.5;}
+.dash-goal-card .dtc-title{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin-bottom:8px;}
 
 .section-title{display:flex; align-items:center; justify-content:space-between; margin:22px 0 11px;}
 .section-title h2{font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.7px; color:var(--muted); margin:0;}
@@ -395,9 +417,14 @@ input,textarea,select{font-family:inherit; background:transparent; color:var(--t
 .todo-date.overdue{color:var(--red);}
 .todo-date.today{color:var(--green);}
 
-.task-quickdate-row{display:flex; gap:5px; flex:1;}
-.qd-chip{flex:1; text-align:center; padding:11px 4px; border-radius:13px; background:var(--panel); border:1px solid var(--border); font-size:11px; font-weight:600; color:var(--muted);}
+.todo-edit{background:none; border:none; color:var(--muted); font-size:15px; line-height:1; padding:4px 5px; border-radius:8px; flex-shrink:0;}
+.todo-edit:active{background:var(--panel-2); color:var(--text);}
+.todo-text[data-action="edit"]{cursor:pointer;}
+
+.task-quickdate-row{display:flex; gap:5px; flex:1; min-width:0;}
+.qd-chip{flex:1; min-width:0; text-align:center; padding:11px 2px; border-radius:13px; background:var(--panel); border:1px solid var(--border); font-size:10.5px; font-weight:600; color:var(--muted); white-space:nowrap;}
 .qd-chip.sel{background:var(--panel-2); border-color:var(--border-lit); color:var(--text);}
+.input-row input.task-add-date-input{flex:0 0 auto; width:126px; padding:10px 7px !important; font-size:12px !important;}
 
 .task-date-group-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted-2); margin:16px 0 8px; display:flex; align-items:center; gap:6px;}
 .task-date-group-label.overdue{color:var(--red);}
@@ -748,7 +775,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .hwd.on{background:var(--green-dim); border-color:var(--green-border); color:var(--done-text);}
 .hwd.today{box-shadow:0 0 0 1.5px var(--text) inset;}
 .hwd.future{opacity:0.45;}
+.hwd.skipped{background:rgba(96,165,250,0.12); border-color:var(--blue); border-style:dashed; color:var(--blue);}
 .habit-rem-chip{font-size:10px; color:var(--blue); font-weight:700; background:rgba(96,165,250,0.12); padding:1px 6px; border-radius:100px;}
+
+/* ===== Habit skip (excused today) ===== */
+.habit.skipped{background:var(--panel-2); border-style:dashed; border-color:var(--blue);}
+.habit.skipped .habit-name{color:var(--muted);}
+.habit.skipped .check{border-color:var(--blue); border-style:dashed; color:var(--blue); font-weight:700; font-size:14px; line-height:1;}
+.skip-chip{font-size:9px; font-weight:700; color:var(--blue); background:rgba(96,165,250,0.12); padding:1px 6px; border-radius:100px;}
+.hero-habit.skipped{background:var(--panel-2); border-style:dashed; border-color:var(--blue);}
+.hero-habit.skipped .hero-check{border-color:var(--blue); border-style:dashed; color:var(--blue); font-size:14px; font-weight:700; line-height:1;}
+.hero-habit.skipped .hero-habit-name{color:var(--muted);}
+.hero-skip-tag{font-size:9.5px; color:var(--blue); font-weight:700; background:rgba(96,165,250,0.12); padding:1px 6px; border-radius:100px; flex-shrink:0;}
+.hd-cell.skipped{background:rgba(96,165,250,0.10); border-color:var(--blue); color:var(--blue); border-style:dashed;}
+.hd-period-chip.skipped{background:rgba(96,165,250,0.10); border-color:var(--blue); color:var(--blue);}
+.hd-skip-btn{width:100%; background:var(--panel-2); border:1px solid var(--blue); color:var(--blue); border-radius:13px; padding:12px 0; font-size:13px; font-weight:700;}
+.hd-skip-note{font-size:10.5px; color:var(--muted-2); text-align:center; margin-top:5px; font-weight:600;}
 
 /* ===== Habit detail sheet ===== */
 .hd-grid{display:grid; grid-template-columns:repeat(10,1fr); gap:5px; margin:8px 0 4px;}
@@ -864,103 +906,36 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   <div class="view active" id="view-dashboard">
     <div class="today-hero" id="todayHero"></div>
 
-    <div class="xp-card">
-      <div class="xp-top">
-        <div class="xp-level"><div class="lvl-circle" id="dashLvlCircle">1</div><span id="dashLvlText">Level 1</span></div>
-        <div class="xp-num" id="dashXpNum">0 / 100 XP</div>
-      </div>
-      <div class="xp-bar-track"><div class="xp-bar-fill" id="dashXpBar" style="width:0%"></div></div>
-      <div class="xp-bottom"><span id="xpToNext">100 XP to next level</span><span id="totalXpEarned">0 total XP</span></div>
-    </div>
-
-    <div class="home-section-grid">
-      <div class="home-section-card scale-tap" data-navto="daily">
-        <span class="hsc-icon">📊</span>
-        <div class="hsc-label">Track</div>
-        <div class="hsc-sub">Habits & stats</div>
-      </div>
-      <div class="home-section-card scale-tap" data-navto="tasks">
-        <span class="hsc-icon">✅</span>
-        <div class="hsc-label">Do</div>
-        <div class="hsc-sub">Tasks & focus</div>
-      </div>
-      <div class="home-section-card scale-tap" data-navto="sleep">
-        <span class="hsc-icon">🧘</span>
-        <div class="hsc-label">Reflect</div>
-        <div class="hsc-sub">Sleep & notes</div>
-      </div>
-    </div>
-
-    <div class="dash-grid">
-      <div class="dash-card" style="--card-glow:rgba(251,146,60,0.18); animation-delay:.02s;">
-        <span class="dc-icon">🔥</span>
-        <div class="dc-num" id="dCurrentStreak">0</div>
-        <div class="dc-label">Current streak</div>
-        <div class="dc-sub">days</div>
-      </div>
-      <div class="dash-card" style="--card-glow:rgba(52,211,153,0.18); animation-delay:.05s;">
-        <span class="dc-icon">🎯</span>
-        <div class="dc-num" id="dTodayPct">0%</div>
-        <div class="dc-label">Today's completion</div>
-        <div class="dc-sub" id="dTodayFrac">0/0 habits</div>
-      </div>
-      <div class="dash-card" style="--card-glow:rgba(96,165,250,0.18); animation-delay:.08s;">
-        <span class="dc-icon">😴</span>
-        <div class="dc-num" id="dAvgSleep">0h</div>
-        <div class="dc-label">Avg sleep (7d)</div>
-        <div class="dc-sub" id="dSleepSub">no data yet</div>
-      </div>
-      <div class="dash-card" style="--card-glow:rgba(244,114,182,0.18); animation-delay:.11s;">
-        <span class="dc-icon">🏆</span>
-        <div class="dc-num" id="dLongestStreak">0</div>
-        <div class="dc-label">Longest streak ever</div>
-        <div class="dc-sub">days</div>
-      </div>
-      <div class="dash-card span2" style="--card-glow:rgba(167,139,250,0.16); animation-delay:.14s;">
-        <span class="dc-icon">⚡</span>
-        <div class="dc-num" id="dProdScore">0</div>
-        <div class="dc-label">Productivity score</div>
-        <div class="dc-sub" id="dProdSub">habits + sleep + consistency</div>
-      </div>
-    </div>
-
-    <div class="dash-goal-card" id="dashGoalCard" data-navto="goals" style="display:none;"></div>
-
-    <div class="dash-tasks-card" id="dashOverviewCard" style="display:none;">
-      <div id="dashOverviewBody" style="font-size:12px; color:var(--muted); line-height:1.7;"></div>
-    </div>
-
-    <div class="dash-tasks-card scale-tap" id="dashJournalCard" data-navto="journal" style="cursor:pointer;">
-      <div class="dtc-title" id="dashJournalStatus">📔 Journal: not started today</div>
-    </div>
-
-    <div class="dash-tasks-card" id="dashTasksCard" style="display:none;">
-      <div class="dtc-title">📌 Today's scheduled tasks</div>
-      <div id="dashTasksList"></div>
-    </div>
-
-    <div class="dash-tasks-card scale-tap" id="dashPendingCard" data-navto="tasks" style="display:none; cursor:pointer;">
-      <div class="dtc-title">⏳ Pending tasks (<span id="dashPendingCount">0</span>)</div>
-      <div id="dashPendingList"></div>
-    </div>
-
-    <div class="section-title"><h2>This week</h2></div>
-    <div class="weekstrip" id="weekStrip"></div>
-
     <div class="dash-tasks-card" id="streakFreezeCard" style="display:none; background:linear-gradient(135deg, rgba(96,165,250,0.08), rgba(167,139,250,0.05)); border-color:rgba(96,165,250,0.2);">
       <div class="dtc-title">🧊 Streak freeze available</div>
       <div style="font-size:12px; color:var(--muted); margin-bottom:10px;" id="streakFreezeBody"></div>
       <button id="streakFreezeUseBtn" class="scale-tap" style="width:100%; background:var(--blue); color:#07090D; border:none; border-radius:11px; padding:10px 0; font-size:12.5px; font-weight:700;">Use freeze on yesterday</button>
     </div>
 
-    <div class="dash-tasks-card" id="dashRecapCard" style="background:linear-gradient(135deg, rgba(52,211,153,0.08), rgba(96,165,250,0.05)); border-color:rgba(52,211,153,0.2);">
-      <div class="dtc-title">🌙 Today's recap</div>
-      <div id="dashRecapBody" style="font-size:12.5px; color:var(--muted); line-height:1.55;"></div>
+    <div class="dash-tasks-card" id="homeTasksCard">
+      <div class="home-tasks-head">
+        <div class="dtc-title" id="homeTasksTitle">✅ Tasks</div>
+        <button class="home-add-task-btn" id="homeAddTaskBtn">+ Add</button>
+      </div>
+      <div id="homeTasksList"></div>
     </div>
 
-    <div class="section-title"><h2>Weekly progress</h2></div>
-    <div class="chart-wrap" style="margin-top:0;">
-      <div class="canvas-wrap" style="height:160px;"><canvas id="dashWeeklyChart"></canvas></div>
+    <div class="home-quick-grid" id="homeQuickGrid">
+      <button class="home-quick-card" data-navto="journal" style="animation-delay:.02s;">
+        <span class="hqc-icon">📔</span>
+        <span class="hqc-label">Journal</span>
+        <span class="hqc-sub" id="dashJournalStatus">Not started today</span>
+      </button>
+      <button class="home-quick-card" data-navto="focus" style="animation-delay:.05s;">
+        <span class="hqc-icon">🎯</span>
+        <span class="hqc-label">Focus</span>
+        <span class="hqc-sub" id="homeFocusSub">Start a session</span>
+      </button>
+      <button class="home-quick-card" data-navto="goals" id="homeGoalTile" style="animation-delay:.08s;">
+        <span class="hqc-icon">🏆</span>
+        <span class="hqc-label">Goal</span>
+        <span class="hqc-sub" id="homeGoalSub">Set a goal</span>
+      </button>
     </div>
   </div>
 
@@ -1046,6 +1021,47 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
   <!-- ANALYTICS -->
   <div class="view" id="view-analytics">
+    <div class="xp-card" style="margin-top:0;">
+      <div class="xp-top">
+        <div class="xp-level"><div class="lvl-circle" id="dashLvlCircle">1</div><span id="dashLvlText">Level 1</span></div>
+        <div class="xp-num" id="dashXpNum">0 / 100 XP</div>
+      </div>
+      <div class="xp-bar-track"><div class="xp-bar-fill" id="dashXpBar" style="width:0%"></div></div>
+      <div class="xp-bottom"><span id="xpToNext">100 XP to next level</span><span id="totalXpEarned">0 total XP</span></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card span2" style="--card-glow:rgba(167,139,250,0.16); animation-delay:.02s;">
+        <span class="dc-icon">⚡</span>
+        <div class="dc-num" id="dProdScore">0</div>
+        <div class="dc-label">Productivity score</div>
+        <div class="dc-sub" id="dProdSub">habits + sleep + consistency</div>
+      </div>
+      <div class="dash-card" style="--card-glow:rgba(52,211,153,0.18); animation-delay:.05s;">
+        <span class="dc-icon">🎯</span>
+        <div class="dc-num" id="dTodayPct">0%</div>
+        <div class="dc-label">Today's completion</div>
+        <div class="dc-sub" id="dTodayFrac">0/0 habits</div>
+      </div>
+      <div class="dash-card" style="--card-glow:rgba(96,165,250,0.18); animation-delay:.08s;">
+        <span class="dc-icon">😴</span>
+        <div class="dc-num" id="dAvgSleep">0h</div>
+        <div class="dc-label">Avg sleep (7d)</div>
+        <div class="dc-sub" id="dSleepSub">no data yet</div>
+      </div>
+    </div>
+
+    <div class="dash-tasks-card" id="dashRecapCard" style="background:linear-gradient(135deg, rgba(52,211,153,0.08), rgba(96,165,250,0.05)); border-color:rgba(52,211,153,0.2);">
+      <div class="dtc-title">🌙 Today's recap</div>
+      <div id="dashRecapBody" style="font-size:12.5px; color:var(--muted); line-height:1.55;"></div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">This week</div>
+      <div class="weekstrip" id="weekStrip"></div>
+      <div class="canvas-wrap" style="height:150px; margin-top:10px;"><canvas id="dashWeeklyChart"></canvas></div>
+    </div>
+
     <div class="chart-wrap">
       <div class="chart-title">Habit completion trend</div>
       <div class="range-row" id="statsRangeRow"></div>
@@ -1083,11 +1099,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     </div>
     <div class="input-row">
       <input id="taskInput" placeholder="Add a task..." maxlength="200">
+      <button id="taskAddBtn">Add</button>
     </div>
     <div class="input-row">
-      <input type="date" id="taskDateInput" style="flex:0 0 auto; width:150px;">
+      <input type="date" id="taskDateInput" class="task-add-date-input" aria-label="Task date">
       <div class="task-quickdate-row" id="taskQuickDateRow"></div>
-      <button id="taskAddBtn">Add</button>
     </div>
     <div class="cat-chips" id="taskDateFilterChips"></div>
     <div id="list-tasks"></div>
@@ -1100,6 +1116,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
       <button class="add-btn scale-tap" id="goalAddBtn">+</button>
     </div>
     <div class="cat-chips" id="goalStatusChips"></div>
+    <div id="goalsTopCards">
+      <div class="dash-goal-card" id="dashGoalCard" style="display:none;"></div>
+      <div class="dash-tasks-card" id="dashOverviewCard" style="display:none;">
+        <div class="dtc-title">📌 Heads up</div>
+        <div id="dashOverviewBody" style="font-size:12px; color:var(--muted); line-height:1.7;"></div>
+      </div>
+    </div>
     <div id="list-goals"></div>
     <div id="goalAnalyticsSection" style="display:none;"></div>
   </div>
@@ -1515,7 +1538,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     <div class="settings-card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
       <div>
         <div class="settings-card-title">GRID — Productivity OS</div>
-        <div class="settings-note" id="settingsVersion" style="margin-top:2px;">Version 5.0.0</div>
+        <div class="settings-note" id="settingsVersion" style="margin-top:2px;">Version 5.1.0</div>
       </div>
       <div style="font-size:11px; color:var(--muted-2); font-weight:600;">Offline-first PWA</div>
     </div>
@@ -1524,9 +1547,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 <div class="bottomnav" id="bottomNav">
   <button class="navbtn active" data-view="dashboard" data-group="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Home</span></button>
-  <button class="navbtn" data-view="daily" data-group="track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg><span>Track</span></button>
-  <button class="navbtn" data-view="tasks" data-group="do"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Do</span></button>
-  <button class="navbtn" data-view="sleep" data-group="reflect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg><span>Reflect</span></button>
+  <button class="navbtn" data-view="daily" data-group="track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg><span>Habits</span></button>
+  <button class="navbtn" data-view="tasks" data-group="do"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Tasks</span></button>
+  <button class="navbtn" data-view="sleep" data-group="reflect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg><span>Log</span></button>
   <button class="navbtn" data-view="fit-workout" data-group="fit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1M4 4L3 3"/><path d="M18 6l3-3M3 21l3-3"/><path d="M15 3l2 2-2.5 2.5-2-2z"/><path d="M6 15l2 2-2.5 2.5-2-2z"/></svg><span>Fit</span></button>
 </div>
 
@@ -1652,6 +1675,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     <div class="modal-actions" style="flex-direction:column; gap:8px;">
       <button class="menu-btn" id="habitMenuEdit">✏️ Edit habit</button>
       <button class="menu-btn" id="habitMenuDetail">📊 Details &amp; history</button>
+      <button class="menu-btn" id="habitMenuSkip">⏭ Skip today</button>
       <button class="menu-btn" id="habitMenuReminder">🔔 Reminder settings</button>
       <button class="menu-btn danger" id="habitMenuDelete">🗑️ Delete habit</button>
       <button class="btn-cancel" id="habitMenuCancel" style="width:100%; padding:13px 0; border-radius:13px; font-size:13.5px; font-weight:700; border:1px solid var(--border-lit);">Cancel</button>
@@ -1700,6 +1724,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   </div>
 </div>
 
+<!-- TASK EDIT MODAL -->
+<div class="modal-overlay" id="taskEditOverlay">
+  <div class="modal">
+    <h3>Edit task</h3>
+    <input id="taskEditInput" placeholder="What needs to be done?" maxlength="200">
+    <div class="field-label">Date</div>
+    <input type="date" id="taskEditDateInput" aria-label="Task date">
+    <div class="task-quickdate-row" id="taskEditQuickDateRow" style="margin-bottom:16px;"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="taskEditCancel">Cancel</button>
+      <button class="btn-confirm" id="taskEditSave">Save changes</button>
+    </div>
+  </div>
+</div>
+
 <!-- CONFIRM MODAL -->
 <div class="modal-overlay" id="confirmModalOverlay">
   <div class="modal">
@@ -1729,7 +1768,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#07090D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 const FLAME_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3-3 4-3 8a3 3 0 006 0c0-1-.5-2-1-2.5.5 0 2 1 2 4.5a4 4 0 11-8 0c0-4 3-5 4-10z"/></svg>';
 
-const APP_VERSION = '5.0.0';
+const APP_VERSION = '5.1.0';
 const STORAGE_KEY = 'grid-tracker-data-v1';
 const STORAGE_KEY_V2 = 'grid-tracker-data-v2';
 const AUTO_BACKUP_KEY = 'grid-auto-backups';
@@ -2385,6 +2424,7 @@ function ensureDefaults(){
       if(!h.category) h.category = 'custom';
       if(!h.difficulty) h.difficulty = 'easy';
       if(!h.history) h.history = {};
+      if(!h.skips || typeof h.skips !== 'object') h.skips = {}; // periodKey -> { at } (excused, streak-safe)
       if(!h.id) h.id = uid();
       if(h.note===undefined) h.note = '';
       if(h.order===undefined) h.order = idx;
@@ -2405,6 +2445,34 @@ function periodKeyFor(freq, dateObj){
   if(freq==='daily') return todayKey(dateObj);
   if(freq==='weekly') return weekKey(dateObj);
   return monthKey(dateObj);
+}
+
+// ---- Habit skip helpers (excused today/week/month — protects streaks) ----
+const HABIT_SKIP_LIMIT_PER_WEEK = 2; // daily habits: max 2 skips per habit per week (Mon-Sun)
+function isHabitSkipped(habit, pk){
+  return !!(habit && habit.skips && habit.skips[pk]);
+}
+function skippedInWeekFor(habit, dateObj){
+  if(!habit || !habit.skips) return 0;
+  return getWeekRangeKeys(dateObj || new Date()).filter(k=>!!habit.skips[k]).length;
+}
+function skipHabitForPeriod(habit, freq, dateObj){
+  if(!habit) return false;
+  if(!habit.skips || typeof habit.skips !== 'object') habit.skips = {};
+  const d = dateObj || new Date();
+  const pk = periodKeyFor(freq, d);
+  if(habit.history && habit.history[pk]) return false;
+  if(habit.skips[pk]) return true;
+  if(freq==='daily' && skippedInWeekFor(habit, d) >= HABIT_SKIP_LIMIT_PER_WEEK) return false;
+  habit.skips[pk] = { at: Date.now() };
+  return true;
+}
+function undoHabitSkip(habit, freq, dateObj){
+  if(!habit || !habit.skips) return false;
+  const pk = periodKeyFor(freq, dateObj || new Date());
+  if(!habit.skips[pk]) return false;
+  delete habit.skips[pk];
+  return true;
 }
 
 function escapeHtml(s){
@@ -2459,7 +2527,15 @@ function calcStreak(habit, freq){
   for(let i=0;i<1000;i++){
     const pk = periodKeyFor(freq, cursor);
     const done = !!habit.history[pk];
+    const skipped = !done && isHabitSkipped(habit, pk);
     const isCurrent = pk === periodKeyFor(freq, new Date());
+    if(skipped){
+      // excused period: bridges the streak without incrementing it
+      if(freq==='daily') cursor.setDate(cursor.getDate()-1);
+      else if(freq==='weekly') cursor.setDate(cursor.getDate()-7);
+      else cursor.setMonth(cursor.getMonth()-1);
+      continue;
+    }
     if(!done){
       if(isCurrent){
         if(freq==='daily') cursor.setDate(cursor.getDate()-1);
@@ -2484,9 +2560,9 @@ function calcOverallDayStreak(){
   let cursor = new Date();
   for(let i=0;i<1000;i++){
     const pk = todayKey(cursor);
-    const allDone = list.every(h=>h.history[pk]) || data.streakFreezesUsed[pk];
+    const allResolved = list.every(h=>h.history[pk] || isHabitSkipped(h, pk)) || data.streakFreezesUsed[pk];
     const isToday = pk === todayKey(new Date());
-    if(!allDone){
+    if(!allResolved){
       if(isToday){ cursor.setDate(cursor.getDate()-1); continue; }
       break;
     }
@@ -2499,9 +2575,12 @@ function calcOverallDayStreak(){
 function calcLongestStreakEver(){
   const list = data.habits.daily;
   if(!list.length) return 0;
-  // find earliest date across history
+  // find earliest date across history + skips
   const allKeys = new Set();
-  list.forEach(h=>Object.keys(h.history).forEach(k=>allKeys.add(k)));
+  list.forEach(h=>{
+    Object.keys(h.history||{}).forEach(k=>allKeys.add(k));
+    Object.keys(h.skips||{}).forEach(k=>allKeys.add(k));
+  });
   if(!allKeys.size) return 0;
   const sorted = Array.from(allKeys).sort();
   const earliest = new Date(sorted[0]+'T00:00:00');
@@ -2509,8 +2588,8 @@ function calcLongestStreakEver(){
   let longest = 0, current = 0;
   for(let d = new Date(earliest); d <= today; d.setDate(d.getDate()+1)){
     const pk = todayKey(d);
-    const allDone = list.length>0 && list.every(h=>h.history[pk]);
-    if(allDone){ current++; longest = Math.max(longest,current); } else current = 0;
+    const allResolved = list.length>0 && list.every(h=>h.history[pk] || isHabitSkipped(h, pk));
+    if(allResolved){ current++; longest = Math.max(longest,current); } else current = 0;
   }
   return longest;
 }
@@ -2621,7 +2700,8 @@ function renderHabitWeekDots(h){
   const labels = ['M','T','W','T','F','S','S'];
   return `<div class="habit-week-dots" aria-hidden="true">` + keys.map((k,i)=>{
     const done = !!h.history[k];
-    const cls = 'hwd' + (done?' on':'') + (k===todayStr?' today':'') + (k>todayStr?' future':'');
+    const skipped = !done && isHabitSkipped(h, k);
+    const cls = 'hwd' + (done?' on':'') + (skipped?' skipped':'') + (k===todayStr?' today':'') + (k>todayStr?' future':'');
     return `<span class="${cls}">${labels[i]}</span>`;
   }).join('') + `</div>`;
 }
@@ -2642,15 +2722,16 @@ function renderHabitList(freq){
   const pk = periodKeyFor(freq, dateForFreq);
   container.innerHTML = list.map((h,idx) => {
     const done = !!h.history[pk];
+    const skipped = !done && isHabitSkipped(h, pk);
     const streak = calcStreak(h, freq);
     const cat = getCatMeta(h.category);
     const hasNote = h.note && h.note.trim().length;
     const rem = h.reminder && h.reminder.mode!=='none';
-    return `<div class="habit ${done?'done':''}" data-id="${h.id}" data-freq="${freq}" draggable="${canReorder}" style="animation-delay:${Math.min(idx,8)*0.025}s">
+    return `<div class="habit ${done?'done':''} ${skipped?'skipped':''}" data-id="${h.id}" data-freq="${freq}" draggable="${canReorder}" style="animation-delay:${Math.min(idx,8)*0.025}s">
       ${canReorder?`<div class="drag-handle" data-action="dragHandle" title="Drag to reorder">⠿</div>`:''}
-      <div class="check ${done?'on':''}" data-action="toggle" role="button" aria-label="Toggle ${escapeHtml(h.name)}">${CHECK_SVG}</div>
+      <div class="check ${done?'on':''}" data-action="toggle" role="button" aria-label="Toggle ${escapeHtml(h.name)}">${skipped?'–':CHECK_SVG}</div>
       <div class="habit-body" data-action="detail" data-habitid="${h.id}">
-        <div class="habit-name"><span class="habit-cat">${cat.emoji}</span>${escapeHtml(h.name)}${hasNote?`<span class="note-indicator">💭</span>`:''}</div>
+        <div class="habit-name"><span class="habit-cat">${cat.emoji}</span>${escapeHtml(h.name)}${skipped?'<span class="skip-chip">⏭ Skipped</span>':''}${hasNote?`<span class="note-indicator">💭</span>`:''}</div>
         <div class="habit-meta"><span class="diff-pill diff-${h.difficulty}">${h.difficulty}</span><span>${cat.name}</span>${rem?`<span class="habit-rem-chip">🔔 ${h.reminder.time||''}</span>`:''}</div>
         ${hasNote?`<div class="habit-note-full">${escapeHtml(h.note)}</div>`:''}
         ${freq==='daily'?renderHabitWeekDots(h):''}
@@ -2669,7 +2750,11 @@ function vibrate(ms){
 function toggleHabitForDate(habit, freq, dateForFreq){
   const pk = periodKeyFor(freq, dateForFreq);
   const wasOn = !!habit.history[pk];
-  if(wasOn) delete habit.history[pk]; else habit.history[pk] = true;
+  if(wasOn) delete habit.history[pk];
+  else {
+    habit.history[pk] = true;
+    if(habit.skips && habit.skips[pk]) delete habit.skips[pk]; // doing it later clears the skip
+  }
   const logDate = freq==='daily' ? todayKey(dateForFreq) : todayKey(new Date());
   const xpAmount = DIFF_XP[habit.difficulty] || 10;
   if(!wasOn){ addXp(xpAmount, logDate); vibrate(10); }
@@ -2680,10 +2765,55 @@ function toggleHabitForDate(habit, freq, dateForFreq){
 
 // ---- Habit action menu & detail sheet ----
 let habitMenuHabitId = null, habitMenuFreq = null;
+function habitPeriodDate(freq){
+  return freq==='daily' ? new Date(dailyViewDate+'T00:00:00') : new Date();
+}
+function habitSkipActionLabel(freq, dateForFreq){
+  if(freq==='weekly') return 'Skip this week';
+  if(freq==='monthly') return 'Skip this month';
+  return todayKey(dateForFreq || new Date()) === todayKey(new Date()) ? 'Skip today' : 'Skip this day';
+}
+function habitSkipState(habit, freq){
+  const dateForFreq = habitPeriodDate(freq);
+  const pk = periodKeyFor(freq, dateForFreq);
+  const done = !!(habit.history && habit.history[pk]);
+  const skipped = !done && isHabitSkipped(habit, pk);
+  return { pk, dateForFreq, done, skipped };
+}
+function performHabitSkip(habit, freq, opts){
+  if(!habit) return false;
+  const st = habitSkipState(habit, freq);
+  if(st.done){ showToast('Already done — no skip needed'); return false; }
+  let ok = false;
+  if(st.skipped){
+    ok = undoHabitSkip(habit, freq, st.dateForFreq);
+    if(ok) showToast('↩ Skip removed — habit is pending again');
+  } else {
+    ok = skipHabitForPeriod(habit, freq, st.dateForFreq);
+    if(ok) showToast('⏭ Skipped — streak protected');
+    else showToast('Skip limit reached — max '+HABIT_SKIP_LIMIT_PER_WEEK+' skips per habit per week');
+  }
+  if(ok){
+    save();
+    renderAll();
+    if(opts && opts.rerenderDetail) renderHabitDetailBody(habit, freq);
+  }
+  return ok;
+}
 function openHabitMenu(habit, freq){
   habitMenuHabitId = habit.id;
   habitMenuFreq = freq;
   document.getElementById('habitMenuTitle').textContent = habit.name;
+  const skipBtn = document.getElementById('habitMenuSkip');
+  if(skipBtn){
+    const st = habitSkipState(habit, freq);
+    if(st.done){
+      skipBtn.style.display = 'none';
+    } else {
+      skipBtn.style.display = '';
+      skipBtn.textContent = st.skipped ? '↩ Undo skip' : ('⏭ ' + habitSkipActionLabel(freq, st.dateForFreq));
+    }
+  }
   document.getElementById('habitMenuOverlay').classList.add('show');
 }
 function openHabitDetail(habit, freq){
@@ -2693,18 +2823,22 @@ function openHabitDetail(habit, freq){
   document.getElementById('habitDetailOverlay').classList.add('show');
 }
 function calcLongestHabitStreak(habit, freq){
-  const keys = Object.keys(habit.history||{}).filter(k=>habit.history[k]).sort();
-  if(!keys.length) return 0;
   if(freq!=='daily') return calcStreak(habit, freq);
-  let longest = 0, cur = 0, prev = null;
-  keys.forEach(k=>{
-    if(prev){
-      const diff = Math.round((new Date(k+'T00:00:00') - new Date(prev+'T00:00:00'))/86400000);
-      cur = diff===1 ? cur+1 : 1;
-    } else cur = 1;
-    longest = Math.max(longest, cur);
-    prev = k;
-  });
+  const doneKeys = Object.keys(habit.history||{}).filter(k=>habit.history[k]).sort();
+  if(!doneKeys.length) return 0;
+  const skipSet = new Set(Object.keys(habit.skips||{}));
+  let longest = 0, cur = 0;
+  let cursor = new Date(doneKeys[0]+'T00:00:00');
+  const last = new Date(doneKeys[doneKeys.length-1]+'T00:00:00');
+  let guard = 0;
+  while(cursor <= last && guard < 5000){
+    const k = todayKey(cursor);
+    if(habit.history[k]){ cur++; longest = Math.max(longest, cur); }
+    else if(skipSet.has(k)){ /* excused: bridge without increment */ }
+    else cur = 0;
+    cursor.setDate(cursor.getDate()+1);
+    guard++;
+  }
   return longest;
 }
 function renderHabitDetailBody(habit, freq){
@@ -2715,6 +2849,7 @@ function renderHabitDetailBody(habit, freq){
   const longest = calcLongestHabitStreak(habit, freq);
   const total = Object.keys(habit.history||{}).filter(k=>habit.history[k]).length;
   const todayStr = todayKey(new Date());
+  const st = habitSkipState(habit, freq);
   let gridHtml = '';
   if(freq==='daily'){
     const cells = [];
@@ -2723,8 +2858,9 @@ function renderHabitDetailBody(habit, freq){
       const d = new Date(); d.setDate(d.getDate()-i);
       const k = todayKey(d);
       const done = !!habit.history[k];
+      const skipped = !done && isHabitSkipped(habit, k);
       if(done) done30++;
-      cells.push(`<div class="hd-cell ${done?'on':''} ${k===todayStr?'today':''}" title="${k}">${d.getDate()}</div>`);
+      cells.push(`<div class="hd-cell ${done?'on':''} ${skipped?'skipped':''} ${k===todayStr?'today':''}" title="${k}${skipped?' · skipped':''}">${skipped?'–':d.getDate()}</div>`);
     }
     gridHtml = `<div class="hd-pct">${Math.round((done30/30)*100)}% in the last 30 days</div><div class="hd-grid">${cells.join('')}</div>`;
   } else {
@@ -2736,14 +2872,21 @@ function renderHabitDetailBody(habit, freq){
       else { d = new Date(now.getFullYear(), now.getMonth()-i, 1); }
       const pk = periodKeyFor(freq, d);
       const done = !!habit.history[pk];
+      const skipped = !done && isHabitSkipped(habit, pk);
       const label = freq==='weekly' ? ('W '+weekKey(d).split('-W')[1]) : d.toLocaleDateString('en-IN',{month:'short', year:'2-digit'});
-      chips.push(`<span class="hd-period-chip ${done?'on':''}">${label} ${done?'✓':''}</span>`);
+      chips.push(`<span class="hd-period-chip ${done?'on':''} ${skipped?'skipped':''}">${label} ${done?'✓':(skipped?'⏭':'')}</span>`);
     }
     gridHtml = `<div class="hd-pct">Last 12 ${freq==='weekly'?'weeks':'months'}</div><div class="hd-period-list">${chips.join('')}</div>`;
   }
   const rem = habit.reminder && habit.reminder.mode!=='none'
     ? `🔔 ${habit.reminder.time||''} · ${habit.reminder.mode}`
     : '🔕 No reminder';
+  const usedSkips = freq==='daily' ? skippedInWeekFor(habit, st.dateForFreq) : 0;
+  const skipHtml = !st.done ? `
+    <div style="margin-top:14px;">
+      <button class="hd-skip-btn" id="habitDetailSkipBtn">${st.skipped ? '↩ Undo skip' : '⏭ '+habitSkipActionLabel(freq, st.dateForFreq)}</button>
+      <div class="hd-skip-note">${freq==='daily' ? `Skips this week: ${usedSkips}/${HABIT_SKIP_LIMIT_PER_WEEK} · protects streak, no XP` : 'Protects streak, no XP'}</div>
+    </div>` : '';
   body.innerHTML = `
     <div class="hd-meta"><span>${cat.emoji} ${escapeHtml(cat.name)}</span><span class="diff-pill diff-${habit.difficulty}">${habit.difficulty}</span><span>${DIFF_XP[habit.difficulty]||10} XP</span></div>
     <div class="hd-stats">
@@ -2754,10 +2897,13 @@ function renderHabitDetailBody(habit, freq){
     ${gridHtml}
     ${habit.note ? `<div class="hd-note">“${escapeHtml(habit.note)}”</div>` : ''}
     <div class="settings-note" style="margin-top:10px;">${rem}${habit.createdAt ? ' · Added ' + fmtPlainDate(todayKey(new Date(habit.createdAt))) : ''}</div>
-    <div class="modal-actions" style="margin-top:16px;">
+    ${skipHtml}
+    <div class="modal-actions" style="margin-top:14px;">
       <button class="btn-cancel" id="habitDetailEditBtn">Edit habit</button>
       <button class="btn-confirm" id="habitDetailCloseBtn">Close</button>
     </div>`;
+  const skipBtn = document.getElementById('habitDetailSkipBtn');
+  if(skipBtn) skipBtn.addEventListener('click', ()=> performHabitSkip(habit, freq, { rerenderDetail:true }));
   const editBtn = document.getElementById('habitDetailEditBtn');
   if(editBtn) editBtn.addEventListener('click', ()=>{
     document.getElementById('habitDetailOverlay').classList.remove('show');
@@ -2822,7 +2968,7 @@ function renderTasks(){
 
   if(!data.tasks.length){
     container.innerHTML = '<div class="empty">No tasks yet. Add the next thing you need to do.</div>';
-    renderDashboardTasks();
+    renderHomeTasks();
     return;
   }
 
@@ -2837,7 +2983,7 @@ function renderTasks(){
 
   if(!list.length){
     container.innerHTML = '<div class="empty">No tasks in this filter.</div>';
-    renderDashboardTasks();
+    renderHomeTasks();
     return;
   }
 
@@ -2879,70 +3025,176 @@ function renderTasks(){
       <div class="todo ${t.done?'done':''}" data-id="${t.id}" data-group="${key}" draggable="${!t.done}">
         ${!t.done?`<div class="drag-handle" data-action="dragHandleTask">⠿</div>`:''}
         <div class="todo-check ${t.done?'on':''}" data-action="toggle">${CHECK_SVG}</div>
-        <div style="flex:1;">
-          <div class="todo-text">${escapeHtml(t.text)}</div>
+        <div style="flex:1; min-width:0;">
+          <div class="todo-text" data-action="edit" title="Edit task">${escapeHtml(t.text)}</div>
           ${t.done && t.completedAt ? `<div class="todo-date today">✓ done ${new Date(t.completedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}, ${new Date(t.completedAt).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</div>` : ''}
         </div>
-        <div class="todo-del" data-action="delete">&times;</div>
+        <button class="todo-edit" data-action="edit" aria-label="Edit task" title="Edit task">✎</button>
+        <div class="todo-del" data-action="delete" title="Discard task">&times;</div>
       </div>`;
     }).join('');
   });
   container.innerHTML = html;
-  renderDashboardTasks();
+  renderHomeTasks();
 }
 
-function renderDashboardTasks(){
-  const card = document.getElementById('dashTasksCard');
-  const list = document.getElementById('dashTasksList');
-  if(!card || !list) return;
+function renderHomeTasks(){
+  const card = document.getElementById('homeTasksCard');
+  const listEl = document.getElementById('homeTasksList');
+  const titleEl = document.getElementById('homeTasksTitle');
+  if(!card || !listEl) return;
   const today = todayKey(new Date());
-  const todays = data.tasks.filter(t=>t.date===today && !t.discarded);
-  if(!todays.length){
-    card.style.display = 'none';
-  } else {
-    card.style.display = '';
-    const sorted = [...todays].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
-    list.innerHTML = sorted.map(t=>`
-      <div class="dash-task-item ${t.done?'done':''}">
-        <div class="dti-dot"></div>
-        <span>${escapeHtml(t.text)}</span>
-      </div>`).join('');
-  }
-  renderDashboardPendingTasks();
-}
-
-function renderDashboardPendingTasks(){
-  const card = document.getElementById('dashPendingCard');
-  const list = document.getElementById('dashPendingList');
-  if(!card || !list) return;
-  const today = todayKey(new Date());
-  // pending = not done, has a date that is today or in the past (overdue), or future (upcoming) - excludes no-date tasks
-  const pending = data.tasks.filter(t=>!t.done && !t.discarded && t.date);
-  if(!pending.length){
-    card.style.display = 'none';
+  const active = data.tasks.filter(t=>!t.discarded);
+  const pendingAll = active.filter(t=>!t.done);
+  const todayTasks = active.filter(t=>t.date===today).sort((a,b)=>{
+    if(!!a.done !== !!b.done) return a.done ? 1 : -1;
+    return (a.order??0)-(b.order??0);
+  });
+  const overdue = pendingAll.filter(t=>t.date && t.date < today)
+    .sort((a,b)=>a.date.localeCompare(b.date) || ((a.order??0)-(b.order??0)));
+  const upcoming = pendingAll.filter(t=>t.date && t.date > today)
+    .sort((a,b)=>a.date.localeCompare(b.date) || ((a.order??0)-(b.order??0)));
+  const noDateTasks = pendingAll.filter(t=>!t.date)
+    .sort((a,b)=>(a.order??0)-(b.order??0));
+  if(titleEl) titleEl.textContent = pendingAll.length ? `✅ Tasks · ${pendingAll.length} pending` : '✅ Tasks';
+  if(!active.length){
+    listEl.innerHTML = '<div class="home-empty-tasks">No tasks yet — tap <b>+ Add</b> to create your first task.</div>';
     return;
   }
-  card.style.display = '';
-  const sorted = [...pending].sort((a,b)=>{
-    const aOverdue = a.date < today ? 0 : 1;
-    const bOverdue = b.date < today ? 0 : 1;
-    if(aOverdue !== bOverdue) return aOverdue - bOverdue;
-    return a.date.localeCompare(b.date);
-  });
-  document.getElementById('dashPendingCount').textContent = pending.length;
-  list.innerHTML = sorted.slice(0,4).map(t=>{
-    const overdue = t.date < today;
-    const cls = overdue ? 'overdue' : (t.date===today ? 'today' : '');
-    return `<div class="dash-task-item">
-      <div class="dti-dot" style="background:${overdue?'var(--red)':(t.date===today?'var(--amber)':'var(--blue)')}"></div>
-      <span style="flex:1;">${escapeHtml(t.text)}</span>
-      <span class="todo-date ${cls}" style="margin-top:0; flex-shrink:0;">${dateLabelFor(t.date)}</span>
+  function rowHtml(t, showDateLabel){
+    const dateBit = showDateLabel ? (t.date ? `<span class="todo-date ${dateGroupClass(t.date)}">${dateLabelFor(t.date)}</span>` : '<span class="todo-date" style="color:var(--muted-2);">No date</span>') : '';
+    return `<div class="home-task-row ${t.done?'done':''}" data-navto="tasks" title="Open in Tasks">
+      <button class="home-task-check ${t.done?'on':''}" data-hometasktoggle="${t.id}" role="checkbox" aria-checked="${t.done?'true':'false'}" aria-label="${t.done?'Mark task pending':'Mark task done'}">${CHECK_SVG}</button>
+      <div class="home-task-text">${escapeHtml(t.text)}</div>
+      ${dateBit}
     </div>`;
-  }).join('');
-  if(pending.length > 4){
-    list.innerHTML += `<div style="font-size:10.5px; color:var(--muted-2); text-align:center; margin-top:6px;">+${pending.length-4} more — tap to view all</div>`;
   }
+  let html = '';
+  const addSection = (label, cls, items, limit, showDateLabel) => {
+    if(!items.length) return;
+    html += `<div class="home-task-group-label ${cls}">${label}</div>`;
+    html += items.slice(0, limit).map(t=>rowHtml(t, showDateLabel)).join('');
+    if(items.length > limit){
+      html += `<div class="home-task-more" data-navto="tasks">+${items.length-limit} more — view all</div>`;
+    }
+  };
+  addSection('Today', 'today', todayTasks, 6, false);
+  addSection('Overdue', 'overdue', overdue, 4, true);
+  addSection('Upcoming', '', upcoming, 3, true);
+  addSection('No date', '', noDateTasks, 3, false);
+  if(!todayTasks.length && !overdue.length && !upcoming.length && !noDateTasks.length){
+    html = '<div class="home-empty-tasks">All clear — no pending tasks. Tap <b>+ Add</b> for the next one.</div>';
+  }
+  listEl.innerHTML = html;
 }
+
+function toggleTaskDone(task, opts){
+  if(!task) return;
+  task.done = !task.done;
+  task.completedAt = task.done ? Date.now() : null;
+  save();
+  renderTasks();
+  renderDashboard();
+  if(!(opts && opts.silent)) showToast(task.done ? '✓ Task done' : 'Task marked pending');
+}
+
+// ---- Task helpers: quick-date chips (Add + Edit) & edit sheet ----
+const TASK_QUICK_DATES = [
+  {id:'0', label:'Today'},
+  {id:'1', label:'Tmrw'},
+  {id:'2', label:'+2d'},
+  {id:'3', label:'+3d'},
+  {id:'nodate', label:'No date'}
+];
+let selectedQuickDateOffset = null; // '0'..'3' | 'nodate' | null (custom date picked manually)
+function dateKeyForQuickId(id){
+  if(id==='nodate') return '';
+  const offset = parseInt(id, 10);
+  if(isNaN(offset)) return '';
+  const d = new Date();
+  d.setDate(d.getDate()+offset);
+  return todayKey(d);
+}
+function quickIdForDateKey(dateKeyStr){
+  if(!dateKeyStr) return 'nodate';
+  for(const q of TASK_QUICK_DATES){
+    if(q.id!=='nodate' && dateKeyForQuickId(q.id)===dateKeyStr) return q.id;
+  }
+  return null;
+}
+function taskQuickDateChipsHtml(selectedId, attr){
+  return TASK_QUICK_DATES.map(o=>`<div class="qd-chip ${selectedId===o.id?'sel':''}" ${attr}="${o.id}">${o.label}</div>`).join('');
+}
+function renderTaskQuickDateRow(){
+  const row = document.getElementById('taskQuickDateRow');
+  if(!row) return;
+  row.innerHTML = taskQuickDateChipsHtml(selectedQuickDateOffset, 'data-quickdate');
+}
+renderTaskQuickDateRow();
+
+let editingTaskId = null;
+let taskEditQuickDateId = null;
+function renderTaskEditQuickDateRow(){
+  const row = document.getElementById('taskEditQuickDateRow');
+  if(!row) return;
+  row.innerHTML = taskQuickDateChipsHtml(taskEditQuickDateId, 'data-editquickdate');
+}
+function openTaskEditModal(task){
+  if(!task || task.discarded) return;
+  editingTaskId = task.id;
+  document.getElementById('taskEditInput').value = task.text || '';
+  const dateVal = task.date || '';
+  document.getElementById('taskEditDateInput').value = dateVal;
+  taskEditQuickDateId = quickIdForDateKey(dateVal);
+  renderTaskEditQuickDateRow();
+  document.getElementById('taskEditOverlay').classList.add('show');
+  setTimeout(()=>{
+    const inp = document.getElementById('taskEditInput');
+    if(inp){ inp.focus(); try{ inp.select(); }catch(e){} }
+  }, 80);
+}
+function closeTaskEditModal(){
+  editingTaskId = null;
+  const ov = document.getElementById('taskEditOverlay');
+  if(ov) ov.classList.remove('show');
+}
+function saveTaskEdit(){
+  const task = data.tasks.find(t=>t.id===editingTaskId);
+  if(!task){ closeTaskEditModal(); return; }
+  const text = document.getElementById('taskEditInput').value.trim();
+  if(!text){ showToast('Task text is required'); return; }
+  const newDate = document.getElementById('taskEditDateInput').value || null;
+  const oldDate = task.date || null;
+  task.text = text;
+  if(newDate !== oldDate){
+    task.date = newDate;
+    const groupKey = newDate || '__nodate__';
+    const siblings = data.tasks.filter(t=>t.id!==task.id && !t.discarded && !t.done && (t.date||'__nodate__')===groupKey);
+    const maxOrder = siblings.reduce((m,t)=>Math.max(m, t.order??0), -1);
+    task.order = maxOrder + 1;
+  }
+  save();
+  closeTaskEditModal();
+  renderTasks();
+  renderDashboard();
+  showToast('Task updated');
+}
+document.getElementById('taskEditCancel').addEventListener('click', closeTaskEditModal);
+document.getElementById('taskEditOverlay').addEventListener('click', (e)=>{ if(e.target.id==='taskEditOverlay') closeTaskEditModal(); });
+document.getElementById('taskEditSave').addEventListener('click', saveTaskEdit);
+document.getElementById('taskEditInput').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){ e.preventDefault(); saveTaskEdit(); }
+});
+document.getElementById('taskEditDateInput').addEventListener('change', (e)=>{
+  taskEditQuickDateId = quickIdForDateKey(e.target.value || '');
+  renderTaskEditQuickDateRow();
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='Escape'){
+    const ov = document.getElementById('taskEditOverlay');
+    if(ov && ov.classList.contains('show')) closeTaskEditModal();
+  }
+});
 
 // ============ GOALS MODULE ============
 function goalProgressPct(g){
@@ -2973,15 +3225,18 @@ function renderGoalStatusChips(){
 
 function renderGoals(){
   renderGoalStatusChips();
+  renderDashboardGoal();
+  renderDashboardOverview();
   const container = document.getElementById('list-goals');
   const analyticsEl = document.getElementById('goalAnalyticsSection');
+  const topCards = document.getElementById('goalsTopCards');
   if(!container) return;
+  if(topCards) topCards.style.display = goalStatusFilter==='analytics' ? 'none' : '';
 
   if(goalStatusFilter==='analytics'){
     container.style.display = 'none';
     analyticsEl.style.display = '';
     renderGoalAnalytics();
-    renderDashboardGoal();
     return;
   }
   container.style.display = '';
@@ -2992,12 +3247,10 @@ function renderGoals(){
 
   if(!data.goals.length){
     container.innerHTML = '<div class="empty">No goals yet. Set something worth chasing.</div>';
-    renderDashboardGoal();
     return;
   }
   if(!list.length){
     container.innerHTML = '<div class="empty">Nothing in this filter.</div>';
-    renderDashboardGoal();
     return;
   }
 
@@ -3055,7 +3308,6 @@ function renderGoals(){
       </div>` : ''}
     </div>`;
   }).join('');
-  renderDashboardGoal();
 }
 
 let modalDraftSteps = []; // steps being built in the create/edit modal before save
@@ -3439,10 +3691,10 @@ function renderDashboardJournalStatus(){
   const today = todayKey(new Date());
   const entry = data.journal[today];
   const m = isMorningDone(entry), n = isNightDone(entry);
-  if(m && n){ el.textContent = '📔 Journal: complete today'; }
-  else if(m){ el.textContent = '📔 Journal: morning done, night pending'; }
-  else if(n){ el.textContent = '📔 Journal: night done, morning pending'; }
-  else { el.textContent = '📔 Journal: not started today'; }
+  if(m && n){ el.textContent = 'Complete today'; }
+  else if(m){ el.textContent = 'Morning done · night pending'; }
+  else if(n){ el.textContent = 'Night done · morning pending'; }
+  else { el.textContent = 'Not started today'; }
 }
 
 function searchJournal(query){
@@ -4182,6 +4434,7 @@ function renderTodayHero(){
   const pk = todayKey(now);
   const list = data.habits.daily;
   const doneCount = list.filter(h=>h.history[pk]).length;
+  const skippedCount = list.filter(h=>!h.history[pk] && isHabitSkipped(h, pk)).length;
   const pct = list.length ? Math.round((doneCount/list.length)*100) : 0;
   const streak = calcOverallDayStreak();
   const hour = now.getHours();
@@ -4189,20 +4442,17 @@ function renderTodayHero(){
   const r = 34;
   const C = 2 * Math.PI * r;
   const ringOffset = C * (1 - (list.length ? doneCount/list.length : 0));
-  const tasksDue = data.tasks.filter(t=>!t.done && !t.discarded && t.date && t.date <= pk).length;
-  const entry = data.journal[pk];
-  const jm = isMorningDone(entry), jn = isNightDone(entry);
   const dateLabel = now.toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long'});
   const quickHabits = list.map(h=>{
     const done = !!h.history[pk];
+    const skipped = !done && isHabitSkipped(h, pk);
     const st = calcStreak(h,'daily');
-    return `<button class="hero-habit ${done?'done':''}" data-quickhabit="${h.id}">
-      <span class="hero-check">${done?CHECK_SVG:''}</span>
+    return `<button class="hero-habit ${done?'done':''} ${skipped?'skipped':''}" data-quickhabit="${h.id}">
+      <span class="hero-check">${done?CHECK_SVG:(skipped?'–':'')}</span>
       <span class="hero-habit-name">${escapeHtml(h.name)}</span>
-      ${st>0?`<span class="hero-habit-streak">🔥 ${st}</span>`:''}
+      ${skipped ? `<span class="hero-skip-tag">⏭ Skipped</span>` : (st>0?`<span class="hero-habit-streak">🔥 ${st}</span>`:'')}
     </button>`;
   }).join('');
-  const journalText = jm && jn ? '📔 Journal complete' : jm ? '🌙 Night journal pending' : jn ? '🌅 Morning journal pending' : '📔 Journal not started';
   el.innerHTML = `
     <div class="hero-top">
       <div>
@@ -4218,51 +4468,72 @@ function renderTodayHero(){
       </div>
     </div>
     <div class="hero-sub">
-      <span>${list.length ? `<b>${doneCount}/${list.length}</b> habits done today` : 'No daily habits yet'}</span>
+      <span>${list.length ? `<b>${doneCount}/${list.length}</b> habits done today${skippedCount?` · ${skippedCount} skipped`:''}` : 'No daily habits yet'}</span>
       <span>${streak>0 ? `🔥 <b>${streak}</b>-day streak` : 'Start a streak today'}</span>
     </div>
-    ${list.length ? `<div class="hero-habits">${quickHabits}</div>` : `<button class="hero-add-btn" data-navto="daily">+ Add your first daily habit</button>`}
-    <div class="hero-chips">
-      <button class="hero-chip" data-navto="tasks">✅ ${tasksDue ? tasksDue+' task'+(tasksDue===1?'':'s')+' due' : 'No tasks due'}</button>
-      <button class="hero-chip" data-navto="journal">${journalText}</button>
-      <button class="hero-chip" data-navto="focus">🎯 Focus</button>
-    </div>`;
+    ${list.length ? `<div class="hero-habits">${quickHabits}</div>` : `<button class="hero-add-btn" data-navto="daily">+ Add your first daily habit</button>`}`;
 }
 
 function renderDashboard(){
   renderTodayHero();
   const li = getLevelInfo();
-  document.getElementById('headerLvlNum').textContent = li.level;
-  document.getElementById('headerXpNum').textContent = li.total+' XP';
-  document.getElementById('dashLvlCircle').textContent = li.level;
-  document.getElementById('dashLvlText').textContent = 'Level '+li.level;
-  document.getElementById('dashXpNum').textContent = li.currentXp+' / '+li.neededXp+' XP';
-  document.getElementById('dashXpBar').style.width = Math.min(100,(li.currentXp/li.neededXp)*100)+'%';
-  document.getElementById('xpToNext').textContent = (li.neededXp-li.currentXp)+' XP to next level';
-  document.getElementById('totalXpEarned').textContent = li.total+' total XP';
-
-  document.getElementById('dCurrentStreak').textContent = calcOverallDayStreak();
-  const todayPct = calcPeriodCompletion('daily', new Date());
-  document.getElementById('dTodayPct').textContent = todayPct+'%';
-  const doneCount = data.habits.daily.filter(h=>h.history[todayKey(new Date())]).length;
-  document.getElementById('dTodayFrac').textContent = doneCount+'/'+data.habits.daily.length+' habits';
-  const avgSleep = sleepAvgLastN(7);
-  document.getElementById('dAvgSleep').textContent = avgSleep ? avgSleep.toFixed(1)+'h' : '0h';
-  const loggedCount = lastNDays(7).filter(d=>data.sleep[todayKey(d)]).length;
-  document.getElementById('dSleepSub').textContent = loggedCount ? loggedCount+'/7 nights logged' : 'no data yet';
-  document.getElementById('dLongestStreak').textContent = calcLongestStreakEver();
-  const score = calcProductivityScore();
-  document.getElementById('dProdScore').textContent = score;
-
-  renderWeekStrip();
-  renderDashboardWeeklyChart();
-  renderDashboardTasks();
-  renderDashboardGoal();
-  renderDashboardOverview();
-  renderDashboardJournalStatus();
-  renderDailyRecap();
+  const lvlEl = document.getElementById('headerLvlNum');
+  const xpEl = document.getElementById('headerXpNum');
+  if(lvlEl) lvlEl.textContent = li.level;
+  if(xpEl) xpEl.textContent = li.total+' XP';
+  renderHomeTasks();
+  renderHomeQuickActions();
   renderStreakFreeze();
   checkAchievements();
+}
+
+function renderHomeQuickActions(){
+  renderDashboardJournalStatus();
+  const today = todayKey(new Date());
+  const sessions = (data.focusSessions||[]).filter(s=>s.dateKey===today);
+  const mins = sessions.reduce((a,s)=>a+(s.durationMins||0),0);
+  const fEl = document.getElementById('homeFocusSub');
+  if(fEl) fEl.textContent = sessions.length ? `${sessions.length} session${sessions.length===1?'':'s'} · ${mins} min today` : 'Start a session';
+  const gEl = document.getElementById('homeGoalSub');
+  const gTile = document.getElementById('homeGoalTile');
+  const active = data.goals.filter(g=>g.status==='active').sort((a,b)=>(a.order??0)-(b.order??0));
+  if(gEl){
+    if(active.length){
+      const g = active[0];
+      const pct = goalProgressPct(g);
+      const doneSteps = g.checkpoints.filter(c=>c.done).length;
+      gEl.textContent = `${g.emoji||'🎯'} ${g.name} · ${pct}%`;
+      if(gTile) gTile.title = `${g.name} — ${doneSteps}/${g.checkpoints.length} steps (${pct}%)`;
+    } else {
+      gEl.textContent = 'Set a goal';
+      if(gTile) gTile.title = 'No active goal yet';
+    }
+  }
+}
+
+// Progress hub sections moved from Home -> Habits > Analytics (v5.1)
+function renderAnalyticsProgress(){
+  const setText = (id, val)=>{ const el = document.getElementById(id); if(el) el.textContent = val; };
+  const li = getLevelInfo();
+  setText('dashLvlCircle', li.level);
+  setText('dashLvlText', 'Level '+li.level);
+  setText('dashXpNum', li.currentXp+' / '+li.neededXp+' XP');
+  const bar = document.getElementById('dashXpBar');
+  if(bar) bar.style.width = Math.min(100,(li.currentXp/li.neededXp)*100)+'%';
+  setText('xpToNext', (li.neededXp-li.currentXp)+' XP to next level');
+  setText('totalXpEarned', li.total+' total XP');
+  const todayPct = calcPeriodCompletion('daily', new Date());
+  setText('dTodayPct', todayPct+'%');
+  const doneCount = data.habits.daily.filter(h=>h.history[todayKey(new Date())]).length;
+  setText('dTodayFrac', doneCount+'/'+data.habits.daily.length+' habits');
+  const avgSleep = sleepAvgLastN(7);
+  setText('dAvgSleep', avgSleep ? avgSleep.toFixed(1)+'h' : '0h');
+  const loggedCount = lastNDays(7).filter(d=>data.sleep[todayKey(d)]).length;
+  setText('dSleepSub', loggedCount ? loggedCount+'/7 nights logged' : 'no data yet');
+  setText('dProdScore', calcProductivityScore());
+  renderWeekStrip();
+  renderDashboardWeeklyChart();
+  renderDailyRecap();
 }
 
 function getWeekRangeKeys(d){
@@ -4289,7 +4560,7 @@ function renderStreakFreeze(){
 
   const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
   const ydKey = todayKey(yesterday);
-  const yesterdayAllDone = list.every(h=>h.history[ydKey]);
+  const yesterdayAllDone = list.every(h=>h.history[ydKey] || isHabitSkipped(h, ydKey));
   const alreadyFrozen = !!data.streakFreezesUsed[ydKey];
 
   // freeze allowance: 1 per week (Mon-Sun)
@@ -4325,7 +4596,7 @@ function calcHabitSkipStreak(habit){
   cursor.setDate(cursor.getDate()-1);
   for(let i=0;i<60;i++){
     const pk = todayKey(cursor);
-    if(habit.history[pk]) break;
+    if(habit.history[pk] || isHabitSkipped(habit, pk)) break;
     streak++;
     cursor.setDate(cursor.getDate()-1);
   }
@@ -4338,7 +4609,11 @@ function calcHabitStreakYesterday(habit){
   cursor.setDate(cursor.getDate()-1);
   for(let i=0;i<1000;i++){
     const pk = todayKey(cursor);
-    if(!habit.history[pk]) break;
+    const done = !!habit.history[pk];
+    if(!done){
+      if(isHabitSkipped(habit, pk)){ cursor.setDate(cursor.getDate()-1); continue; }
+      break;
+    }
     streak++;
     cursor.setDate(cursor.getDate()-1);
   }
@@ -4597,6 +4872,7 @@ function renderSleep(){
 }
 
 function renderAnalytics(){
+  renderAnalyticsProgress();
   const list = data.habits.daily;
   document.getElementById('totalHabitsNum').textContent = list.length;
   const emptyHint = document.getElementById('statsEmptyHint');
@@ -4892,14 +5168,14 @@ function checkDayRollover(){
 setInterval(checkDayRollover, 30000);
 
 const VIEW_GROUPS = {
-  track: {label:'Track', views:[
+  track: {label:'Habits', views:[
     {v:'daily', label:'Daily'}, {v:'weekly', label:'Weekly'}, {v:'monthly', label:'Monthly'},
-    {v:'heatmap', label:'Heatmap'}, {v:'achievements', label:'Badges'}, {v:'analytics', label:'Analytics'}
+    {v:'heatmap', label:'Heatmap'}, {v:'analytics', label:'Analytics'}, {v:'achievements', label:'Badges'}
   ]},
-  do: {label:'Do', views:[
+  do: {label:'Tasks', views:[
     {v:'tasks', label:'Tasks'}, {v:'goals', label:'Goals'}, {v:'focus', label:'Focus'}
   ]},
-  reflect: {label:'Reflect', views:[
+  reflect: {label:'Log', views:[
     {v:'sleep', label:'Sleep'}, {v:'journal', label:'Journal'}, {v:'notes', label:'Notes'}
   ]},
   fit: {label:'Fit', views:[
@@ -4962,6 +5238,18 @@ window.addEventListener('hashchange', ()=>{
 
 // ---- Event delegation ----
 document.body.addEventListener('click', (e)=>{
+  const homeTaskToggle = e.target.closest('[data-hometasktoggle]');
+  if(homeTaskToggle){
+    const task = data.tasks.find(t=>t.id===homeTaskToggle.dataset.hometasktoggle);
+    if(task) toggleTaskDone(task);
+    return;
+  }
+  if(e.target.closest('#homeAddTaskBtn')){
+    switchView('tasks');
+    setTimeout(()=>{ const inp = document.getElementById('taskInput'); if(inp) inp.focus(); }, 80);
+    return;
+  }
+
   const navTo = e.target.closest('[data-navto]');
   if(navTo){
     switchView(navTo.dataset.navto);
@@ -5087,11 +5375,10 @@ document.body.addEventListener('click', (e)=>{
     const task = data.tasks.find(t=>t.id===id);
     if(!task) return;
     if(action==='toggle'){
-      task.done = !task.done;
-      if(task.done) task.completedAt = Date.now();
-      else task.completedAt = null;
-      save(); renderTasks();
-      if(typeof renderDashboard === 'function') renderDashboard();
+      toggleTaskDone(task);
+    }
+    else if(action==='edit'){
+      openTaskEditModal(task);
     }
     else if(action==='delete'){
       task.discarded = true;
@@ -5400,6 +5687,7 @@ function checkHabitReminders(){
         const r = h.reminder;
         if(!reminderDueOnDay(r, now)) return;
         if(h.history && h.history[pk]) return; // already completed for this period
+        if(isHabitSkipped(h, pk)) return; // skipped (excused) — no reminder
         const parts = String(r.time).split(':').map(Number);
         const remMins = (parts[0]||0)*60 + (parts[1]||0);
         if(nowMins < remMins) return;
@@ -5585,29 +5873,21 @@ document.getElementById('hmNext').addEventListener('click', ()=>{
 document.getElementById('taskAddBtn').addEventListener('click', addTask);
 document.getElementById('taskInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') addTask(); });
 
-let selectedQuickDateOffset = null; // null = use date input value, number = days from today
-
-function renderTaskQuickDateRow(){
-  const row = document.getElementById('taskQuickDateRow');
-  const opts = [
-    {offset:0, label:'Today'},
-    {offset:1, label:'Tmrw'},
-    {offset:2, label:'+2d'},
-    {offset:3, label:'+3d'},
-  ];
-  row.innerHTML = opts.map(o=>`<div class="qd-chip ${selectedQuickDateOffset===o.offset?'sel':''}" data-quickdate="${o.offset}">${o.label}</div>`).join('');
-}
-renderTaskQuickDateRow();
-
 document.body.addEventListener('click', (e)=>{
   const qd = e.target.closest('[data-quickdate]');
   if(qd){
-    const offset = parseInt(qd.dataset.quickdate,10);
-    selectedQuickDateOffset = offset;
-    const d = new Date();
-    d.setDate(d.getDate()+offset);
-    document.getElementById('taskDateInput').value = todayKey(d);
+    const id = qd.dataset.quickdate;
+    selectedQuickDateOffset = id;
+    document.getElementById('taskDateInput').value = dateKeyForQuickId(id);
     renderTaskQuickDateRow();
+    return;
+  }
+  const eqd = e.target.closest('[data-editquickdate]');
+  if(eqd){
+    const id = eqd.dataset.editquickdate;
+    taskEditQuickDateId = id;
+    document.getElementById('taskEditDateInput').value = dateKeyForQuickId(id);
+    renderTaskEditQuickDateRow();
     return;
   }
   const tdf = e.target.closest('[data-taskdatefilter]');
@@ -5619,7 +5899,7 @@ document.body.addEventListener('click', (e)=>{
 });
 
 document.getElementById('taskDateInput').addEventListener('change', ()=>{
-  selectedQuickDateOffset = null;
+  selectedQuickDateOffset = quickIdForDateKey(document.getElementById('taskDateInput').value || '');
   renderTaskQuickDateRow();
 });
 
@@ -5706,7 +5986,7 @@ function confirmAddHabit(){
     }
   } else {
     const order = data.habits[modalFreq].length;
-    data.habits[modalFreq].push({ id: uid(), name: val, createdAt: Date.now(), history: {}, category, difficulty, note, order, reminder: { mode:'none', time:null, days:[], text:'' } });
+    data.habits[modalFreq].push({ id: uid(), name: val, createdAt: Date.now(), history: {}, skips: {}, category, difficulty, note, order, reminder: { mode:'none', time:null, days:[], text:'' } });
     showToast('Habit added');
   }
   save();
@@ -6187,6 +6467,7 @@ function completeFocusSession(){
   saveFocusState();
   updateFocusButtons(); updateFocusDisplay();
   try{ renderFocusStats(); }catch(e){}
+  try{ renderDashboard(); }catch(e){} // keep Home focus tile + header XP in sync
 }
 document.getElementById('focusStartBtn').addEventListener('click', startFocusTimer);
 document.getElementById('focusPauseBtn').addEventListener('click', pauseFocusTimer);
@@ -6383,6 +6664,12 @@ document.getElementById('habitMenuDetail').addEventListener('click', ()=>{
   document.getElementById('habitMenuOverlay').classList.remove('show');
   if(h) openHabitDetail(h, habitMenuFreq);
 });
+document.getElementById('habitMenuSkip').addEventListener('click', ()=>{
+  const h = (data.habits[habitMenuFreq]||[]).find(x=>x.id===habitMenuHabitId);
+  const freq = habitMenuFreq;
+  document.getElementById('habitMenuOverlay').classList.remove('show');
+  if(h) performHabitSkip(h, freq);
+});
 document.getElementById('habitMenuReminder').addEventListener('click', ()=>{
   const h = (data.habits[habitMenuFreq]||[]).find(x=>x.id===habitMenuHabitId);
   document.getElementById('habitMenuOverlay').classList.remove('show');
@@ -6451,7 +6738,7 @@ document.getElementById('weeklyReviewClose').addEventListener('click', ()=>{
 
 function finishBoot(){
   document.getElementById('taskDateInput').value = todayKey(new Date());
-  selectedQuickDateOffset = 0;
+  selectedQuickDateOffset = '0';
   renderTaskQuickDateRow();
   lastKnownDay = todayKey(new Date());
   booted = true;

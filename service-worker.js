@@ -1,6 +1,6 @@
 // GRID Service Worker — offline app shell for v5
 // Bump CACHE_VERSION whenever you deploy an update, so users get fresh files.
-const CACHE_VERSION = 'grid-v5.0.0';
+const CACHE_VERSION = 'grid-v5.1.0';
 const CACHE_NAME = `grid-cache-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
